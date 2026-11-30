@@ -119,8 +119,9 @@ The core functional jobs the study found, abstracted from each interview's own c
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `id` | letter | yes | *Computed* on approval: `A`, `B`, `C`… A bootstrap names them in that order |
-| `statement` | string | yes | The core functional job: verb + object + context, no solution, at most 10 words |
-| `job_executor` | string | no | Who carries out the job |
+| `statement` | string | yes | What the group is trying to get done: a verb and an object, with no solution, no measure of success and no scope. At most 10 words; aim for 2 to 5 |
+| `job_executor` | string | no | The group that carries out the job, named by its role |
+| `related_to` | letter | no | For a related job: the main core job it is done alongside. A main core job has none. A related job has its own steps and outcomes, is confirmed with its main job, and the map keeps it folded under that job |
 | `status` | `proposed` or `approved` | no | `proposed` until the team approves its `confirm_core_job`, or the `new_core_job` that added it |
 | `history` | history | no | Earlier wordings |
 | `interviews` | list of IDs | no | *Computed.* Interviews whose own core job rolls up to this one: its executors |
@@ -260,6 +261,7 @@ A person quoted on both a current and a stopped use counts as a current user. So
 | `why` | string | no | For `reword_solution_group`: the group's new reason |
 | `job` | letter or `null` | no | For `new_step`: the core job the step joins. For `relink_interview`: the core job to link to, or `null` to remove the link |
 | `job_executor` | string | no | For `new_core_job`: who carries out the new job |
+| `related_to` | letter | no | For `new_core_job`: the main core job the new job is related to |
 | `steps` | list of `{stage, statement, covers, evidence}` | no | For `new_core_job`: its first steps, numbered from 1 on approval |
 | `interviews` | list of IDs | no | For `new_core_job`: interviews whose main link is set to the new job on approval |
 | `related_job` | string | no | For `relink_interview`: the statement of the related job to link. Without it, the main link changes |

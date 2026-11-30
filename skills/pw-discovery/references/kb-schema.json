@@ -125,6 +125,10 @@
           "job_executor": {
             "type": "string"
           },
+          "related_to": {
+            "$ref": "#/$defs/job_id",
+            "description": "For a related job: the main core job it is done alongside. A main core job has none."
+          },
           "status": {
             "type": "string",
             "enum": [

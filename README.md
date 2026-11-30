@@ -45,14 +45,15 @@ do not need to know it to start.
 You do not need your own interviews to try it.
 
 1. **Install the plugin** in your assistant:
-   [Claude desktop app](#claude-desktop-app-cowork),
+   [Claude desktop app](#claude-desktop-app),
    [Claude Code](#claude-code), [ChatGPT and Codex](#chatgpt-and-codex) or
    [GitHub Copilot CLI](#github-copilot-cli).
 2. **Get some interviews.** Use a folder with your own transcripts
    (`.md`, `.txt`, `.docx` or `.pdf`). Or
    [download 6 sample interviews](https://www.productweaver.com/example/bookkeeper-interviews.zip)
    and unzip the file. You get a folder called `bookkeeper-interviews`.
-3. **Open your assistant in that folder** (in Cowork, choose the folder) and
+3. **Open your assistant in that folder** (in the Claude desktop app, click
+   **New** and choose it under **Project or folder**) and
    say
 
    > Help me get started with Product Weaver.
@@ -72,26 +73,29 @@ and what to ask.
 
 ## Install
 
-### Claude desktop app (Cowork)
+### Claude desktop app
 
-No terminal needed.
+No terminal needed, and nothing else to install. This is the path we test
+most.
 
-1. Open **Customize** in the left menu.
-2. Choose **Plugins**, then **Yours**.
-3. Click **Add**, then **Add marketplace**.
-4. Choose **Add from repository**.
-5. Type `productweaver/productweaver-plugin`.
-6. Turn on **Sync automatically**.
-7. Click **Sync**.
-8. In the list, find **Product Weaver** and click **Add**.
+1. Open **Plugins** in the left menu.
+2. Click **Add**, then choose **Add marketplace** in the list that opens.
+3. In the window that opens, choose **Add from a repository**.
+4. Type `productweaver/productweaver-plugin`.
+5. Turn on **Sync automatically**.
+6. Click **Sync**.
+7. In the list, find **Product Weaver** and click **Add**.
 
-Then start a task in **Cowork**, choose the folder with your transcripts, and
-ask in plain words.
+If your menu says Customize and not Plugins, update the app first.
+
+Then click **New** at the top left. Under the message box, open **Project or
+folder** and choose the folder with your transcripts, then ask in plain words.
+The switch at the top of the window must be on Claude, not on Code.
 
 If you use claude.ai in a browser, run the plugin in the desktop app: it works
 with the files on your computer. You can add it on the web with the same steps
-at [claude.ai/customize/plugins](https://claude.ai/customize/plugins); Claude
-saves it to your account, so it is ready in Cowork.
+at [claude.ai/plugins](https://claude.ai/plugins); Claude
+saves it to your account, so it is ready in the desktop app.
 
 ### Claude Code
 
@@ -109,13 +113,30 @@ Or inside a Claude Code session:
 
 ### ChatGPT and Codex
 
-For Codex CLI and the ChatGPT desktop app:
+In the ChatGPT desktop app, no terminal is needed.
+
+1. Click the **Plugins** icon in the bar on the left.
+2. Click **Add** at the top right, then choose **Add a marketplace**.
+3. In the field **Source**, type `productweaver/productweaver-plugin`. Leave
+   the other fields empty.
+4. Click **Add marketplace**.
+5. A tab named **Personal** appears. Open it, find **Product Weaver** and
+   click the **+** beside it.
+6. A window says "Product Weaver is ready for use": the plugin is installed.
+   **Set up Product Weaver** opens a chat that starts it at once. If your
+   interviews are not ready, click **Maybe later**.
+
+To start a chat yourself, switch to **Work** at the top of the window. Under
+the message box, pick your project with **Choose project**, or attach your
+interview files with the **+**.
+
+With the Codex CLI, in a terminal:
 
 ```sh
 codex plugin marketplace add productweaver/productweaver-plugin
 ```
 
-Then open `/plugins` in Codex and install `productweaver`.
+Then type `codex`, open `/plugins` and install `productweaver`.
 
 ### GitHub Copilot CLI
 
@@ -126,9 +147,12 @@ copilot plugin install productweaver@productweaver-plugin
 
 ### Requirements
 
-- Python 3.9 or newer. To check, run `python3 --version` in a terminal.
-  Nothing else to install: the skill's scripts use only Python's standard
-  library, so it also runs where packages cannot be downloaded.
+- In the Claude desktop app: nothing else to install.
+- In Claude Code, the Codex CLI and the Copilot CLI: Python 3.9 or newer. To
+  check, run `python3 --version` in a terminal. If it is missing, your
+  assistant stops and says so. Nothing else to install: the skill's scripts
+  use only Python's standard library, so it also runs where packages cannot
+  be downloaded.
 - Transcripts as `.md`, `.txt`, `.docx` or `.pdf` files. To read a `.pdf`
   directly, the script needs pypdf (`python3 -m pip install pypdf==6.21.4`).
   Without it, the assistant first saves the PDF's text, word for word, as a
@@ -218,8 +242,8 @@ Your assistant itself works as it always does with the files it reads.
 
 ## If something goes wrong
 
-- **Claude says it can't reach your files.** A Cowork task runs in the
-  cloud and reaches your folder through the desktop app. That link
+- **Claude says it can't reach your files.** In the Claude desktop app, a
+  task can run in the cloud and reach your folder through the app. That link
   sometimes drops for a few seconds, and the plugin tells Claude to wait
   and try again by itself. If the link stays down, check that the Claude
   app is open and your computer is awake, then say "Try again". Nothing is
@@ -344,7 +368,7 @@ to share the study through git, and `pw-output/` follows the same answer.
 
 ## Where it works
 
-- Cowork in the Claude desktop app.
+- The Claude desktop app.
 - Claude Code: terminal, VS Code, JetBrains and the Code tab of the desktop
   app.
 - Codex CLI and the ChatGPT desktop app. The Codex IDE extension does not

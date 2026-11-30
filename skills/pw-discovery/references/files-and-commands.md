@@ -18,7 +18,7 @@ Write the script's full path in every command: never put it in a shell variable 
 
 Transcripts can be `.md`, `.txt`, `.docx` or `.pdf`. The script reads `.docx` itself. It reads `.pdf` with pypdf when that package is installed. When it is not, the merge stops with `reader_missing`: read the PDF yourself, save its text word for word as `.pw-kb/transcripts/<name>.txt` (the PDF's name, ending in `.txt`), and name that file in the patch instead of the PDF. Say so in `provenance.notes`, and tell the user that the quotes were checked against your text copy of the PDF.
 
-Work where the files live: if the transcripts and the KB are on the user's computer, run the commands in a shell on that computer. Copy the tool into `.pw-kb/tools/` only when that machine cannot reach the skill folder. Then copy every `.py` file in `scripts/`, `references/kb-schema.json`, `references/patch-schema.json`, `assets/discovery-map-template.html`, `assets/labels-en.js` and `assets/map-survey.js` together and keep them together. `kb_tool --version` shows which version a copy is, and every KB records the version that last wrote it in `meta.tool_version`.
+Work where the files live: if the transcripts and the KB are on the user's computer, run the commands in a shell on that computer. Copy the tool into `.pw-kb/tools/` only when that machine cannot reach the skill folder. Then copy every `.py` file in `scripts/`, `references/kb-schema.json`, `references/patch-schema.json`, `assets/discovery-map-template.html`, `assets/labels-en.js`, `assets/map-survey.js` and `assets/map-related.js` together and keep them together. `kb_tool --version` shows which version a copy is, and every KB records the version that last wrote it in `meta.tool_version`.
 
 ## Where the study lives
 
@@ -95,7 +95,7 @@ In the patch, `file` is the transcript's file name. `--transcripts` says where t
 
 **Emails, chats and pasted text.** Never name an email or chat export in the patch: the merge would copy it as it is, with its addresses and headers. Text the user pastes or types in the chat, such as notes, needs a file too. Read `references/emails-and-chats.md`, save a cleaned text copy as it says, and name that copy. The merge refuses a copy that still holds an address or a header line (`contact_details`). Name a patch for one follow-up `<date>-follow-up-<id>.json`.
 
-The merge runs every check before it writes anything, so a refused merge writes nothing: fix the patch and run the same command again. There is no need for a `--dry-run` first. Each check blocks the merge:
+The merge runs every check before it writes anything, so a refused merge writes nothing: fix the patch and run the same command again. A patch that adds interviews runs with `--dry-run` first: fix its warnings (`run-log.md`), then merge. Each check blocks the merge:
 
 - **JSON:** a missing comma, a comma after the last item or a quote mark without its `\` gives `json_invalid`, with the line and column and the line itself. Fix that spot.
 - **Patch format**, against `references/patch-schema.json`: a missing field, a list where an object belongs, or an ID written as a number gives one message that names the place in the patch.
@@ -104,7 +104,7 @@ The merge runs every check before it writes anything, so a refused merge writes 
 - **Clarity:** a statement is too long or carries brackets, examples or a semicolon. Rewrite it shorter, following "Write for the reviewer first". Treat the warnings ("may hold two jobs", abbreviations) as prompts to reread the statement.
 - **Structure:** the KB that would result is checked against `kb-schema.json` before anything is written.
 
-Warnings do not block: an interview skipped because it is already in the KB (its evidence is dropped), an interview ID written as a number that was read as `"01"`, an unknown top-level key, or a transcript whose content changed since it was added.
+Warnings do not block: an interview skipped as already in the KB (its evidence is dropped), an interview ID written as a number that was read as `"01"`, an unknown top-level key, or a transcript whose content changed since it was added.
 
 A merge first copies the new transcripts into `.pw-kb/transcripts/` and the current KB to `.pw-kb/backups/` (the newest 20 copies are kept), then writes the new KB, recounts all coverage numbers, marks derived layers stale and appends a changelog entry that lists what was added, stamped with the time and the `run_id` of the run. Then it rebuilds the review sheet and the map, as part 6 says. Keep the patch file: it is the audit trail of what each batch added. Re-running a batch that was merged already is a no-op. Add `--json` to get one JSON object with `ok`, `errors`, `warnings`, `run_id` and the changes, instead of text.
 

@@ -666,7 +666,8 @@ def _print_jobs(data: Json) -> None:
     if not data["core_jobs"]:
         print("CORE JOB: (none yet: bootstrap)")
     for job in data["core_jobs"]:
-        print(f"\nCORE JOB {job['id']}: {job['statement']}  [{job['status']}]")
+        related = f"  (a related job of {job['related_to']})" if job.get("related_to") else ""
+        print(f"\nCORE JOB {job['id']}: {job['statement']}  [{job['status']}]{related}")
         if job["job_executor"]:
             print(f"  EXECUTOR: {job['job_executor']}")
         main, also = ", ".join(job["interviews"]) or "none", ", ".join(job["related_interviews"]) or "none"

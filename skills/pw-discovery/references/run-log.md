@@ -78,6 +78,7 @@ Each problem has a short stable code. Errors block the command; warnings do not.
 | `rationale_length` | A proposal's rationale is over the word limit |
 | `bootstrap_conflict` | A bootstrap was given but the KB already has a core job or job map |
 | `job_order` | A bootstrap's core job IDs are not A, B, C… in order |
+| `related_to` | A related job's `related_to` does not name a main core job |
 | `job_missing` | An interview's core job or related job links to a core job that does not exist |
 | `ref_ambiguous` | A step or outcome ID has no job letter, and the KB has more than one core job |
 | `key_duplicate` | A new interview key, or a later conversation's key, is used twice in the patch |
@@ -172,6 +173,8 @@ Each problem has a short stable code. Errors block the command; warnings do not.
 | `transcripts_root_missing` | A `--transcripts` folder or file does not exist |
 | `segment_unknown` | A new interview names a segment the KB does not have |
 | `clarity_two_jobs` | A job or step statement may hold two jobs |
+| `method_without_need` | A person's own method sits on a step, and no outcome of that step quotes that person. Only for the people the patch brings in. Write the outcome behind the method (`pw-rules.md`, "The need behind it") in the patch, after its dry run, or else in a small second patch. Leave it when the person has no need there |
+| `related_unlinked` | A person the patch brings in is quoted on a related job and has no related job linked to it, so the job counts too few people. Give the person a related job in their own words with that job's letter. After a written merge, a `relink_interview` with `related_job` links a line the person already has |
 | `clarity_acronym` | A statement uses an abbreviation not on the study's list. Solution names are not checked, because product names keep their letters |
 | `provenance_ref` | `provenance.transcripts_read` names something that is not an interview ID or a patch key |
 | `solution_group_repeated` | A new solution group is already in the KB with the same name and reason; ignored |

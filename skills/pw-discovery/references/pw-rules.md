@@ -9,7 +9,9 @@ The people who check this KB are founders, product managers, domain experts and 
 | Statement | Max words | Aim for |
 |---|---|---|
 | Job executor | 16 | role + scale + the one fact that changes how they do the job |
-| Core, related job or step | 10 | one verb, one object |
+| A person's core job, a related job or a step | 10 | one verb, one object |
+| The study's core job | 10 | 2 to 5 words: one verb and one object, nothing else |
+| The core job's group | 16 | a role, in 1 to 4 words |
 | Desired outcome | 16 | 10 to 13 |
 | Emotional or social job | 12 | one feeling or one way of being seen |
 | Current solution or solution group name | 6 | what people call it, or the work the group competes for |
@@ -71,9 +73,26 @@ Verb + object + contextual clarifier, at the level the person describes their wo
 
 ## Core jobs and job maps
 
-A core job is reached by asking "why?" of each person's own core job until the jobs meet. It is neither as broad as "run a business" nor as narrow as one step. Most studies have one core job. A study whose people do different jobs has one per job; see "One job or several" below.
+A core job is what a group of people is trying to get done. With its group it names a market, in one sentence: "[group] trying to [verb] [object]". For example: "Restaurant owners trying to stock the kitchen". The group is the core job's `job_executor`, and the verb and object are its `statement`. Most studies have one core job. A study whose people do different jobs has one per job; see "One job or several" below.
 
-Each core job has its own job map. Its steps sit on the eight universal ODI stages: define, locate, prepare, confirm, execute, monitor, modify, conclude. Each step is verb + object, with no tool and no measure. Aim for 12 to 20 steps in a mature map. In a first batch, number each job's steps in stage order. Keep step numbers stable once published, because outcome IDs depend on them (outcome `A.6.3` = core job A, step 6, third outcome); a step added later takes the next free number, wherever its stage is.
+Reach it by asking "why?" of each person's own core job. Do not stop where the people's jobs first meet. That level fits the people you heard, and the job of their group is often one "why?" higher. Ask it too when there is one person, or when everyone uses the same words. Stop at the highest level that passes every test below.
+
+| Test | Fails it | Why |
+|---|---|---|
+| It ends | "Make a living from a restaurant", "Keep the kitchen stocked" | A life goal never ends, and neither does a state someone keeps up. A job is done, and then it starts again. Name what gets done, not what stays true: write "Stock the kitchen", and avoid "keep", "stay" and "maintain" |
+| It is the whole job | "Place the week's order" | It is one step. The person still counts the stock before it and pays the supplier after it |
+| It is one job | "Run a restaurant" | It is a business. Its steps would be jobs with maps of their own |
+| It holds no measure of success | "Stock the kitchen without waste" | "Without waste" is a desired outcome |
+| It names no solution | "Order through the supplier's app" | The app is a current solution |
+| Its verb says what is done | "Manage the stock", "Get the ingredients" | "Manage", "handle" and "get" fit any work |
+| It is only a verb and an object | "Stock the kitchen for the week, from counting to paying", "Stock a week of ingredients" | Where the job starts and ends shows in its map, not in its name. A time or an amount inside the object is scope too, and it is true of only some of the group |
+| Its group is a role | "Owners of small restaurants with one site" | Size, tools, region and setup describe a segment of the group |
+
+The sentence must be easy to remember: "Restaurant owners trying to stock the kitchen" passes every test.
+
+Then check the core job against its map. The map starts with the first thing anyone does to get the job done, and ends with the last. Its execute stage is the job itself being done, not arranged: placing the order only arranges the stocking, and the kitchen is stocked when the goods are received and put away. Write these steps even when no interview speaks of them yet. A step with no quote shows as thin, which tells the team what to ask next. Each person's own core job sits inside it, as one step or a few. When one person's own job would fill the whole map, the core job is too narrow: ask "why?" once more. A task that starts or ends the job, such as paying the supplier, is a step of it, not a related job.
+
+Each core job has its own job map. Its steps sit on the eight universal ODI stages: define, locate, prepare, confirm, execute, monitor, modify, conclude. Each step is verb + object, with no tool and no measure. A step is done each time the job is done. Work done once a season or once a year for the whole business, such as choosing the year's suppliers or setting the food budget, is a related job, even when it shapes every order. Aim for 12 to 20 steps in a mature map. In a first batch, number each job's steps in stage order. Keep step numbers stable once published, because outcome IDs depend on them (outcome `A.6.3` = core job A, step 6, third outcome); a step added later takes the next free number, wherever its stage is.
 
 A step may rest on a person linked to no core job. Their quotes count wherever they do a step, so the step stays; it shows as thin until people who do the job confirm it.
 
@@ -81,8 +100,8 @@ A step may rest on a person linked to no core job. Their quotes count wherever t
 
 Start from each person's own core job. Ask "why?" of it until it meets the others.
 
-- **They meet at a level that is still a job:** the people share one core job. "Order produce for the weekend" and "Order meat and dry goods each Monday" meet at "Order ingredients for the coming week".
-- **They only meet at "run a business" or "make money":** the people do different jobs. Each gets its own core job. "Order ingredients for the coming week" and "Staff each shift with enough cooks" only meet at "run a restaurant", which is too broad to map.
+- **They meet at a level that passes the tests above:** the people share one core job. "Order produce for the weekend" and "Order meat and dry goods each Monday" meet at "Order ingredients". That is still one step, and one more "why?" gives the core job: "Stock the kitchen".
+- **They only meet at a business or a life goal, such as "run a business" or "make money":** the people do different jobs. Each gets its own core job. "Stock the kitchen" and "Staff the kitchen's shifts" only meet at "run a restaurant", which is too broad to map.
 
 Signs of a separate core job:
 - a different executor role, such as the owner who orders and the kitchen manager who builds the rota
@@ -92,6 +111,7 @@ Signs of a separate core job:
 
 Not reasons to split:
 - different tools, size, region or setup: that is a segment of one job's executors
+- the same job done for more units, such as an owner who stocks three kitchens: that is size. When a second map would repeat the first with "each" added to its steps, it is one job
 - different measures of success: those are outcomes of the same job
 - one person doing a step differently: that is evidence on the step
 
@@ -102,8 +122,9 @@ In a first batch there is no map yet to fit people into. So decide the core jobs
 1. Write each person's own core job from their transcript alone.
 2. Group the jobs that meet when you ask "why?". Each group is a core job.
 3. Then settle each person left over. Ask who decides when their job starts, what counts as done, and who owns the result.
-   - **They decide and own a whole job that no group covers:** it is a core job of its own, even if only they do it. Its confirmation will say it rests on one interview, and the team decides whether to keep it.
-   - **Someone else decides, and they carry out part of a group's job:** they are not that job's executor. Leave them unlinked, give the reason in `unlinked_reason`, and use their quotes as evidence on the steps they do. A line cook who preps what the chef orders, but times his own prep list, is one.
+   - **They decide and own a whole job that no group covers:** it is a core job of its own, even if only they do it. Write it for the group this person stands for, by the same tests. Its confirmation will say it rests on one interview, and the team decides whether to keep it.
+   - **Someone else decides part of a group's job, and they carry out its execute stage:** they are that job's executor, so link them. A chef who receives and puts away what the owner ordered stocks the kitchen. Say what they do not decide in their job executor: it is a trait of a kind of executor, not a reason to leave them out. The person who decides and owns the job is its executor too, even when others do the work.
+   - **They only help with a step before or after it:** they are not that job's executor. Leave them unlinked, give the reason in `unlinked_reason`, and use their quotes as evidence on the steps they do. A line cook who tells the chef what has run out is one.
    - **Their job is outside what the user is studying:** leave them unlinked, say so in `unlinked_reason`, and ask the user whether to widen the study. Do not add a core job the user did not set out to study. A supplier's sales rep in a study of restaurant owners is one.
 
 The same test applies in later batches, against the core jobs the study already has.
@@ -129,10 +150,24 @@ Form: **direction + metric + object of control + contextual clarifier.**
 
 ## Related, emotional and social jobs
 
-- **Related job:** another functional job done alongside the core job ("Collect payment for delivered loads"). Same form as a core job. A task that is only one step of a study's core job is not a related job: a cook who tells the chef what has run out does one step of ordering. Use the quote as evidence on that step instead.
+- **Related job:** another functional job done alongside the core job ("Price the dishes on the menu"). Same form as a person's own core job. A task that is only one step of a study's core job is not a related job: a cook who tells the chef what has run out does one step of ordering. Use the quote as evidence on that step instead.
 - **Emotional job:** how they want to feel or avoid feeling ("Avoid feeling that every booking is a gamble").
 - **Social job:** how they want others to see them ("Be seen as reliable by shippers").
 - An empty list is a finding. Never fill a type to make the record look complete.
+
+### Related jobs people share
+
+A need that belongs to a related job must not be lost. An outcome sits under a step, so the related job needs steps of its own. Make a related job a job of the study when 2 or more people do it, or when one person voices a need that belongs to it.
+
+- **What it is.** A core job with its own letter, marked `related_to` its main job: "Choose the year's suppliers" is a related job of "Stock the kitchen". The same group does it, beside the main job. When another group does it, it is a second main job: see "One job or several".
+- **Its statement and group** pass the tests in "Core jobs and job maps".
+- **Its statement covers its steps and its people.** Read each step and each person's wording against it. "Choose the year's suppliers" does not cover a step "Pay the suppliers", or a person who chooses a cleaning firm. Then widen the statement, or move what does not fit.
+- **Its steps.** Write a short map, 2 to 6 steps, for the parts people spoke of. It does not need all eight stages yet. Its outcomes sit under these steps, in the usual form.
+- **Its people.** Each person keeps their main job. Their related job links to the related job's letter. One wording serves everyone who does it: write each person's own related job in their words, and link them all to the same letter.
+- **When.** In a first batch it goes in the bootstrap, after the main jobs. Later, propose it as a `new_core_job` with `related_to`.
+- **What it does not get.** No question of its own: the user confirms it with its main job. No overview. Name it in your report after its main job, with how many people do it.
+
+A related job that one person names, with no need on it, stays a line on that person.
 
 ## Current solutions
 
@@ -144,6 +179,8 @@ A current solution is what someone uses today to get a step done or to reach an 
 - `everyday_tool`: a general tool bent to the job, such as a spreadsheet, a notebook, a whiteboard, a group chat or phone calls.
 - `people`: someone else who does it or gives them the answer, such as a bookkeeper, the head chef, the supplier's sales rep or the customer.
 - `own_method`: a habit, a rule of thumb or doing it in their head: "I always order ten percent extra for Fridays."
+
+**The need behind it.** A workaround, an own method or knowledge built over years is there because nothing else serves the need. Record the solution, and write the outcome it serves too, under the same step and with the same quote. "I always order ten percent extra for Fridays" gives the solution "Ten percent extra on Fridays" and the outcome "Minimize the likelihood of running out of a dish on a busy night". What took one person years to learn is a need of everyone newer.
 
 **What does not count:**
 - A wish ("I'd love an app that…"). That points to an outcome, not a solution.
@@ -363,7 +400,7 @@ A person is counted once, however often you hear from them. A second call, new n
 Raise a proposal when:
 - **new_step:** the person does something the map has no step for, and it is a stage of getting the core job done, not a separate job
 - **reword_step / reword_outcome:** new evidence shows the current wording misses what people actually do or measure
-- **reword_core_job:** several executors' jobs no longer fit under the core job's wording, but still share it
+- **reword_core_job:** several executors' jobs no longer fit under the core job's wording, but still share it. Or the wording fails a test in "Core jobs and job maps", for example it is one step of what the group is trying to get done
 - **new_core_job:** a person's own job fits none of the core jobs, and asking "why?" only meets them at "run a business". List the people it covers and draft its first steps
 - **move_step:** a step serves another core job than the one it sits under
 - **relink_interview:** an earlier interview is linked to the wrong core job, or to none when one now fits
@@ -379,13 +416,22 @@ One interview rarely justifies changing the core job. Say how many interviews su
 
 ## Common mistakes seen in practice
 
-- Treating load search as the job when the person describes planning a week. Listen for the unit of decision.
+- Treating one step as the job, such as placing the order when the group is trying to stock the kitchen. Ask what the person does before it and after it.
+- Stopping at the words the people share. Five people who all order produce are still restaurant owners trying to stock the kitchen.
+- Naming the group by its size or its tools. Those describe a segment.
+- Giving people a core job of their own because they do the job for more units. Split only for the work that is truly different, and only when it is a whole job.
+- Ending the map where the arranging ends. A map whose execute stage is "place the order" covers half of the job.
 - Giving people executor status for a job someone else does for them.
+- Leaving out the people who do the job's main work because someone else decides part of it. They are executors of another kind.
+- Putting the business's yearly or seasonal choices in the map as steps. A step is done each time the job is done.
+- Dropping a need because it belongs to a related job. Give the related job its letter and steps, and record the need there.
 - Forcing two groups under one core job so broad it no longer guides a map ("run a restaurant"). Split it instead.
 - Splitting a job because two people use different tools or work at different scale. That is a segment, not a new job.
 - Sorting a quote under the outcome that sounds closest instead of the one with the same object of control.
 - Swapping IDs: always copy step and outcome IDs from `context` output, never from memory, and keep the job letter (`A.6.3`, not `6.3`).
 - Adding a new solution that `context` already lists under another name. Cite it by its ID instead.
+- Recording a workaround or years of know-how as a solution only. Write the outcome behind it too.
+- Naming a related job after its first step. Its statement covers all its steps and all its people.
 - Recording a step as a solution, or a solution as a step. The step is what they do; the solution is what they do it with.
 - Naming a value theme after a job step or a feature. A theme is the need behind several outcomes, in the person's voice.
 - Renaming or regrouping value themes on every update. Keep what the team already uses, and add to it.

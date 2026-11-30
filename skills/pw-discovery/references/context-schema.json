@@ -268,6 +268,7 @@
         "statement",
         "status",
         "job_executor",
+        "related_to",
         "interviews",
         "related_interviews",
         "steps"
@@ -286,6 +287,10 @@
         },
         "job_executor": {
           "type": "string"
+        },
+        "related_to": {
+          "type": "string",
+          "description": "For a related job: the ID of its main core job. Empty for a main core job."
         },
         "interviews": {
           "type": "array",

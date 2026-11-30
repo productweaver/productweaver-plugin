@@ -72,7 +72,7 @@ try:  # optional: richer schema messages. jsonschema before 4.0 (3.2 on Ubuntu 2
 except ImportError:  # pragma: no cover - depends on the machine
     _LibraryValidator = None
 
-__version__ = "0.18.2"
+__version__ = "0.19.0"
 SCHEMA_VERSION = 3  # what a study is written as, and below which it needs `migrate`
 SCHEMA_NEWEST = 4  # the newest a command reads: written once a study holds or plans a later conversation
 
@@ -2307,12 +2307,25 @@ def check_new_interviews(plan: MergePlan, patch: Json, ctx: Checks) -> None:
                             code="segment_unknown")
 
 
+def check_related_to(parent: Any, main: set[str], label: str, report: Report) -> None:
+    """A related job hangs under one main job: a core job that is not itself related to another."""
+    if parent is not None and str(parent) not in main:
+        report.error(f"{label}: related_to {parent!r} must be the ID of a main core job, one of {sorted(main)}; "
+                     "a related job cannot hang under another related job", code="related_to")
+
+
+def main_job_ids(kb: Json) -> set[str]:
+    return {str(job["id"]) for job in kb["core_jobs"] if not job.get("related_to")}
+
+
 def check_bootstrap(bootstrap: Json, ctx: Checks) -> None:
     given = [str(job["id"]) for job in bootstrap["core_jobs"]]
     if given != [job_letter(i) for i in range(len(given))]:
         ctx.report.error(f"bootstrap: core job IDs must be A, B, C… in order; found {given}", code="job_order")
+    main = {str(job["id"]) for job in bootstrap["core_jobs"] if not job.get("related_to")}
     for job in bootstrap["core_jobs"]:
         clarity(job["statement"], "job", f"core job {job['id']}", ctx.style, ctx.report)
+        check_related_to(job.get("related_to"), main, f"bootstrap: core job {job['id']}", ctx.report)
         numbers = [int(step["n"]) for step in job["steps"]]
         for dup in sorted({n for n in numbers if numbers.count(n) > 1}):
             ctx.report.error(f"bootstrap: step {job['id']}.{dup} is used more than once", code="step_duplicate")
@@ -2659,6 +2672,7 @@ def check_proposals(patch: Json, ctx: Checks) -> None:
 
 
 def _check_new_core_job(proposal: Json, label: str, ctx: Checks) -> None:
+    check_related_to(proposal.get("related_to"), main_job_ids(ctx.kb), label, ctx.report)
     if proposal.get("job_executor"):
         clarity(proposal["job_executor"], "executor", f"{label} job_executor", ctx.style, ctx.report)
     for index, step in enumerate(proposal.get("steps") or []):
@@ -2705,6 +2719,44 @@ def remap_proposal(proposal: Json, keymap: dict[str, str]) -> Json:
     if record.get("type") == "relink_interview":
         record["target"] = keymap.get(str(record.get("target")), str(record.get("target")))
     return record
+
+
+def _quoted(items: Any) -> set[str]:
+    return {str(e.get("interview")) for e in items or [] if isinstance(e, dict) and e.get("interview")}
+
+
+def check_lost_knowledge(kb: Json, people: set[str], report: Report) -> None:
+    """Two places where what a person said is in the study but not where a reader looks for it. Both are warnings,
+    and only about `people`, the ones this merge brought in, so a later merge does not repeat them."""
+    on_step: dict[str, set[str]] = {}  # step -> the people quoted on its outcomes
+    on_job: dict[str, set[str]] = {}  # core job -> the people quoted on its steps and outcomes
+    for step in kb["job_map"]["steps"]:
+        on_job.setdefault(str(step["job"]), set()).update(_quoted(step.get("evidence")))
+    for outcome in kb["desired_outcomes"]["outcomes"]:
+        if not outcome.get("merged_into"):
+            on_step.setdefault(str(outcome["step"]), set()).update(_quoted(outcome.get("evidence")))
+            on_job.setdefault(job_of(outcome["step"]), set()).update(_quoted(outcome.get("evidence")))
+    for solution in live_solutions(kb):
+        if solution.get("kind") != "own_method":
+            continue
+        for use in uses_of(solution):
+            step = str(use.get("step"))
+            silent = sorted(_quoted(use.get("evidence")) & people - on_step.get(step, set()))
+            if silent and use_status(use) == "current":
+                report.warn(f"solution {solution.get('id')} '{short(str(solution.get('name')), 40)}' is an own method "
+                            f"on step {step}, and no outcome of that step quotes interview {', '.join(silent)}; write "
+                            "the outcome behind it (pw-rules.md, \"The need behind it\"), unless the person has no "
+                            "need there", code="method_without_need")
+    for job in kb["core_jobs"]:
+        if not job.get("related_to"):
+            continue
+        jid = str(job["id"])
+        linked = {str(r["id"]) for r in kb["interviews"] if jid in related_links(r) or main_job(r) == jid}
+        loose = sorted(on_job.get(jid, set()) & people - linked)
+        if loose:
+            report.warn(f"core job {jid}: interview {', '.join(loose)} is quoted on it with no related job linked to "
+                        f"it, so the job counts too few people; give each a related job with \"job\": \"{jid}\"",
+                        code="related_unlinked")
 
 
 def has_new_evidence(kb: Json, patch: Json, plan: MergePlan) -> bool:
@@ -2823,8 +2875,8 @@ def apply_patch(kb: Json, patch: Json, plan: MergePlan, stamp: Json) -> Json | N
         new_outcome_ids.append(record["id"])
     sort_outcomes(kb)
     proposal_ids = []
-    filed = [confirmation(kb, str(job["id"]), "Set up from the first batch.") for job in kb["core_jobs"]] \
-        if plan.bootstrap else []
+    filed = [confirmation(kb, str(job["id"]), "Set up from the first batch.") for job in kb["core_jobs"]
+             if not job.get("related_to")] if plan.bootstrap else []
     solved = _apply_solutions(kb, patch, plan)
     for proposal in filed + [remap_proposal(p, plan.keymap) for p in patch.get("proposed_changes", [])]:
         proposal_ids.append(file_proposal(kb, proposal))
@@ -3022,6 +3074,8 @@ def cmd_merge(args: argparse.Namespace) -> int:
         report.error(f"the merge would break the KB structure: {problem}", code="structure")
     if report.errors:
         return out.finish()
+    check_lost_knowledge(candidate, {str(r["id"]) for r in plan.new_interviews} | {p for p, _ in plan.ix_keys.values()},
+                         report)
     _merge_verdict(out, entry, candidate, plan.copies)
     return out.finish()
 
@@ -3132,8 +3186,9 @@ def _link(own: Json, job: str | None, reason: str = "") -> None:
 def _apply_new_core_job(kb: Json, proposal: Json) -> str:
     job = next_job_id(kb)
     record = {"id": job, "statement": proposal["proposal"], "status": "approved"}
-    if proposal.get("job_executor"):
-        record["job_executor"] = proposal["job_executor"]
+    for key in ("job_executor", "related_to"):
+        if proposal.get(key):
+            record[key] = proposal[key]
     kb["core_jobs"].append(record)
     added = []
     for n, step in enumerate(proposal.get("steps") or [], start=1):
@@ -3150,8 +3205,11 @@ def _apply_new_core_job(kb: Json, proposal: Json) -> str:
 
 
 def _apply_confirm_core_job(kb: Json, proposal: Json) -> str:
-    jobs_by_id(kb)[str(proposal["target"])]["status"] = "approved"
-    return f"confirmed core job {proposal['target']}"
+    target = str(proposal["target"])
+    for job in kb["core_jobs"]:  # its related jobs wait for no question of their own
+        if target in (str(job["id"]), str(job.get("related_to") or "")):
+            job["status"] = "approved"
+    return f"confirmed core job {target}"
 
 
 def _apply_move_step(kb: Json, proposal: Json) -> str:
@@ -3386,7 +3444,8 @@ def people_data(kb: Json) -> list[Json]:
 
 def context_data(kb: Json) -> Json:
     jobs = [{"id": str(job["id"]), "statement": job["statement"], "status": job.get("status", ""),
-             "job_executor": job.get("job_executor", ""), "interviews": job.get("interviews", []),
+             "job_executor": job.get("job_executor", ""), "related_to": str(job.get("related_to") or ""),
+             "interviews": job.get("interviews", []),
              "related_interviews": job.get("related_interviews", []), "steps": _job_steps(kb, str(job["id"]))}
             for job in kb["core_jobs"]]
     people = people_data(kb)
@@ -3660,7 +3719,7 @@ def cmd_labels(args: argparse.Namespace) -> int:
 # ---------- map ----------
 MAP_SCHEMA = f"/* @kb-schema:{SCHEMA_NEWEST} */"  # the template can draw a KB of this schema version
 # English labels ship beside the template (size limit); `map` inlines them so each map works offline.
-MAP_ASSETS = (LABELS_FILE, "map-survey.js")
+MAP_ASSETS = (LABELS_FILE, "map-survey.js", "map-related.js")
 
 
 def cmd_map(args: argparse.Namespace) -> int:

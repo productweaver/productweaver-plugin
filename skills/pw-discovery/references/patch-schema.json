@@ -484,6 +484,10 @@
               "job_executor": {
                 "type": "string"
               },
+              "related_to": {
+                "$ref": "#/$defs/job_id",
+                "description": "For a related job: the main core job of this bootstrap it is done alongside."
+              },
               "steps": {
                 "type": "array",
                 "minItems": 1,
@@ -634,6 +638,10 @@
         "job_executor": {
           "type": "string",
           "description": "new_core_job: who carries out the new job."
+        },
+        "related_to": {
+          "$ref": "#/$defs/job_id",
+          "description": "new_core_job: for a related job, the main core job it is done alongside."
         },
         "steps": {
           "type": "array",

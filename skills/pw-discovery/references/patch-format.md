@@ -68,7 +68,7 @@ All are optional, but a patch needs at least one of them. Any other top-level ke
       },
       "related_jobs": [
         {
-          "statement": "Collect payment for delivered loads.",
+          "statement": "Repair the truck between loads.",
           "job": "B",
           "evidence": [
             {"source": "transcript", "quote": "..."}
@@ -171,8 +171,8 @@ All are optional, but a patch needs at least one of them. Any other top-level ke
     "core_jobs": [
       {
         "id": "A",
-        "statement": "Order ingredients for the coming week",
-        "job_executor": "The person who decides what a restaurant orders from suppliers",
+        "statement": "Stock the kitchen",
+        "job_executor": "Restaurant owners",
         "steps": [
           {"n": 1, "stage": "define", "statement": "Estimate how many covers the week will bring", "covers": "Bookings, events and weather"},
           {"n": 2, "stage": "locate", "statement": "..."}
@@ -195,7 +195,7 @@ What each key is for:
 - `generated_with`: the Product Weaver credit. Keep it at the top.
 - `provenance`: optional. Who extracted this batch and how; the merge copies it into the KB's changelog. `transcripts_read` names interviews by key or KB ID, never by file name.
 - `interviews`: new interviews only. `file` is the file name, in `.pw-kb/transcripts/` or a `--transcripts` folder. `date` is written `YYYY-MM-DD`, so it can be compared with the dates of the person's later conversations. `format` is `Transcript`, `Notes` or `Transcript + notes`, written exactly so: any other value is refused. `Email` and `Chat` are allowed for a first contact too, with the contact-details rule below: its copy is named `<key>-1-<date>.txt`. A `name` already in the study (case and accents ignored), or used twice in the patch, is refused (`same_person`): send a later conversation under `interactions`. Add `"same_name_ok": true` only when the user said it is another person with the same name; it is not stored. `cluster` is an existing segment key; leave it out when none fits.
-- `core_functional_job.job`: the core job this rolls up to. If none fits, leave `job` out and write `"unlinked_reason": "Her carrier picks her loads."` instead, saying why none fits.
+- `core_functional_job.job`: the core job this rolls up to. If none fits, leave `job` out and write `"unlinked_reason": "He sells to restaurants and stocks no kitchen."` instead, saying why none fits.
 - `related_jobs`, `emotional_jobs`, `social_jobs`: each statement needs at least one quote. A related job's `job` is optional: use it when the related job is another core job of the study. `analyst_note` is optional, for anything else a reader must know.
 - `interactions`: later conversations with someone already in the study, or with a new interview of this patch. See "A later conversation with someone already in the study" below.
 - `step_evidence`: quotes showing someone doing an existing step.
@@ -205,7 +205,7 @@ What each key is for:
 - `new_solutions`: only when no solution in `context` is the same thing. `kind` is `product`, `everyday_tool`, `people` or `own_method`. `group` is a group key from `context`, or one from `solution_groups` above. A use's `status` is `current` (the default) or `stopped`.
 - `solution_evidence`: more quotes for a solution already in the KB (ID from `context`). Add `"status": "stopped"` when the person gave it up for that step, as a later conversation may say.
 - `proposed_changes`: structural changes, stored as pending for the user to decide.
-- `bootstrap`: ONLY for a KB that has no core job yet. One entry per core job, with the IDs `"A"`, `"B"`, `"C"`… in order. `A` is the job most people have as their main job, and each job's steps are numbered in stage order.
+- `bootstrap`: ONLY for a KB that has no core job yet. A related job is one more entry, after the main jobs, with `"related_to": "A"`: the letter of its main job. One entry per core job, with the IDs `"A"`, `"B"`, `"C"`… in order. `A` is the job most people have as their main job, and each job's steps are numbered in stage order.
 
 A bootstrap's core jobs and steps exist for the rest of the same patch: its new interviews may link to `"A"` and `"B"`, and its `step_evidence` and `new_outcomes` may cite `"A.2"` or `"B.1"`. Bootstrap steps carry no quotes of their own; put the quotes in `step_evidence`. Steps with no quote yet are allowed and show up as thin steps to ask about next.
 
@@ -293,7 +293,7 @@ Every proposal has `type`, `proposal` (the new wording, or the change in one lin
 | `move_outcome` | `"target": "<outcome id>"`, `"to_step": "<step id>"` | An outcome under the wrong step. The step may belong to another core job |
 | `new_segment` | `"target": "<short lowercase key>"` | A kind of executor no segment describes. `proposal` is the segment's name |
 | `confirm_core_job` | `"target": "<job id>"` | Confirm a core job that is still proposed. `proposal` is its statement. The merge files one for each core job of a bootstrap, so you rarely write one. Approved, the job becomes approved. Rejected, nothing changes |
-| `new_core_job` | `"job_executor"`, `"steps"`, `"interviews"` | A core job the study has no place for. `proposal` is its statement. `steps` is a list of `{stage, statement, covers, evidence}`. `interviews` lists, by key or ID, the people whose own core job rolls up to it |
+| `new_core_job` | `"job_executor"`, `"steps"`, `"interviews"`, optional `"related_to"` | A core job the study has no place for. `proposal` is its statement. `steps` is a list of `{stage, statement, covers, evidence}`. `interviews` lists, by key or ID, the people whose own core job rolls up to it |
 | `move_step` | `"target": "<step id>"`, `"to_job": "<job id>"` | A step under the wrong core job. Optional `stage`. Its outcomes move with it |
 | `relink_interview` | `"target": "<interview id>"`, `"job": "<job id>"` or `"job": null` | Change an existing interview's main link. With `"related_job": "<statement>"`, change the link of that related job instead. Removing a main link stores `rationale` as the interview's `unlinked_reason` |
 | `merge_solutions` | `"target": "<id to keep>"`, `"merge": "<id to fold in>"` | Two solutions that are the same thing under two names. The folded one's quotes move to `target` |
@@ -302,15 +302,15 @@ Every proposal has `type`, `proposal` (the new wording, or the change in one lin
 | `reword_solution_group` | `"target": "<group key>"` | A better name for a group. `proposal` is the new name. Optional `why` gives the group's new reason |
 | `other` | nothing | Anything else. Applied by hand after approval |
 
-A `new_core_job` gets the next free letter when approved, and its steps are numbered from 1. It carries no outcomes, because an outcome ID needs its step to exist. After approval, write a short follow-up patch for the linked interviews: they are already in the KB, so cite them by ID, and add outcomes and step evidence for the new job.
+A `new_core_job` gets the next free letter when approved, and its steps are numbered from 1. With `"related_to": "A"` it is added as a related job of core job A; its `interviews` may then be left out, because people reach it through their related job's `job`. It carries no outcomes, because an outcome ID needs its step to exist. After approval, write a short follow-up patch for the linked interviews: they are already in the KB, so cite them by ID, and add outcomes and step evidence for the new job.
 
 ```json
 {
   "proposed_changes": [
     {
       "type": "new_core_job",
-      "proposal": "Staff each shift with enough cooks",
-      "job_executor": "Kitchen managers who build the weekly rota",
+      "proposal": "Staff the kitchen's shifts",
+      "job_executor": "Kitchen managers",
       "rationale": "One of six interviews builds the rota, a job no core job covers.",
       "interviews": ["n4"],
       "steps": [

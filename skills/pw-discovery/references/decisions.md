@@ -6,7 +6,7 @@ Read this before you ask a decision, and when the user answers one. A decision i
 
 1. Right before the question, show each goal in plain words with three of its steps, as the first-batch report says.
 2. Ask with your host's question tool: `AskUserQuestion` in Claude Code and Cowork, `ask_user` in Gemini CLI and GitHub Copilot CLI, `request_user_input` in Codex's Plan mode. Use one call with at most 3 questions: one per goal to confirm (`confirm_core_job`), then other decisions, oldest first; the others stay in the map. Ask in the language the user writes to you in. Mark no choice as recommended, and add no "Other" choice: the host adds one for the user's own words.
-   - A goal: "These 5 people are all trying to: Order what the kitchen needs for the week. Is that right?", with the choices "Yes, that's it" and "Close, but change it". With one person, start with "This person is trying to:".
+   - A goal: "These 5 people are all trying to: Stock the kitchen. Is that right?", with the choices "Yes, that's it" and "Close, but change it". With one person, start with "This person is trying to:".
    - Any other decision: the change in plain words, then "Should the study change like this?", with the choices "Yes, change it" and "No, keep it".
 3. With no question tool, as in Codex's default mode, ask the same question in plain text, one goal per line, and end with "Reply yes, or tell me what to change." This message ends your turn.
 4. When nobody can answer, as in a scripted run, or the user closes the question, leave the decision waiting. Say in one line that it is near the top of the map's Overview, under "Decisions for you".

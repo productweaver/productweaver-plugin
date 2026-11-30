@@ -4,6 +4,43 @@ Changes to the productweaver plugin, newest first. Versions follow semantic
 versioning. Releases after 0.8.0 group their changes under What's new, What's
 improved and What's fixed.
 
+## 0.19.0 — 2026-11-24
+
+### What's new
+
+- **Related jobs keep their needs, and the map shows them.** Work that the
+  same people do beside the main goal, such as planning the season, is a
+  related job. When several people do it, or someone says what they need
+  from it, your assistant now gives it its own steps and measures of
+  success, so those needs are no longer lost. On the map, a "related jobs"
+  box sits under the main goal, closed until you click it. A click on a
+  related job shows its own map, with the main goal above it as the way
+  back.
+
+### What's improved
+
+- **`pw-discovery` names the goal for the whole group of people.** The
+  goal of a study is now what a group of people is trying to get done, in a
+  few words, such as "Restaurant owners trying to stock the kitchen". Before,
+  your assistant could stop at one step of the job, or at the words of the
+  people it heard. It now checks the goal against eight tests: the goal has
+  an end, is the whole job and one job, holds no measure of success and no
+  tool, uses a clear verb, and names its group by role only. A study you
+  already have keeps its goal until you ask to change it.
+- **A workaround now also gives a need.** When someone gets by with a habit,
+  a rule of thumb or know-how built over years, your assistant records it
+  as what they use today and also writes the need behind it. Before, such a
+  need could be missing from the map. The tool now also warns your assistant
+  when it records such a habit without a need, and when it quotes a person
+  on a related job without counting them among the people who do it.
+
+- **The README's install steps follow today's apps.** The steps for the
+  Claude desktop app use its new menu (Plugins, where it said Customize),
+  and no longer speak of Cowork, which the app merged with Chat. The
+  ChatGPT desktop app gets its own steps, with no terminal. In the Claude
+  desktop app there is nothing else to install: Python 3.9 or newer is
+  named as a need of Claude Code, the Codex CLI and the Copilot CLI only.
+
 ## 0.18.2 — 2026-11-20
 
 ### What's improved
