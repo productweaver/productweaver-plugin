@@ -1,6 +1,6 @@
 # Patch format
 
-A patch is one JSON file describing what a batch of transcripts adds. `kb_tool.py merge` checks it and folds it in. Every `quote` must appear verbatim in the named interview's transcript, or nothing is written. The machine-readable version of this format is `patch-schema.json`; the merge checks every patch against it before any other check, and its messages name the exact place in the patch (`patch.step_evidence[0]: missing 'step'`).
+A patch is one JSON file describing what a batch of transcripts adds. `kb_tool.py merge` checks it and folds it in. Every `quote` must appear verbatim in the named interview's transcript, or nothing is written. The machine-readable version of this format is `patch-schema.json`; the merge checks every patch against it before any other check, and its messages name the exact place in the patch (`patch.step_evidence[0]: missing 'step'`). This file and the merge's messages say all a patch needs: never read the tool's source to learn a format or a check.
 
 ## JSON rules
 
@@ -303,6 +303,8 @@ Every proposal has `type`, `proposal` (the new wording, or the change in one lin
 | `other` | nothing | Anything else. Applied by hand after approval |
 
 A `new_core_job` gets the next free letter when approved, and its steps are numbered from 1. With `"related_to": "A"` it is added as a related job of core job A; its `interviews` may then be left out, because people reach it through their related job's `job`. It carries no outcomes, because an outcome ID needs its step to exist. After approval, write a short follow-up patch for the linked interviews: they are already in the KB, so cite them by ID, and add outcomes and step evidence for the new job.
+
+The merge checks a `new_core_job` like a bootstrap's job: the wording of `job_executor` and of each step, each step's `stage`, and every quote against its transcript. It turns the keys in `interviews` into IDs. Approving it links those people's own core job to the new job. Until then they stay unlinked, with no warning. Their quotes on the steps and outcomes of other core jobs count as usual.
 
 ```json
 {

@@ -1,8 +1,13 @@
 # Files and commands
 
-SKILL.md, `pw-rules.md` and `survey-rules.md` are the method: they say what to do and what to write. This file is the binding: it says how it is done with the tool this version ships: the command to run, the file to write, where the study's files are, what the tool refuses and what each host needs. Read it once per session, before your first command. What comes after the heading "Work done on request" matters only when the user asks for that work. A part with a number goes with the step of that number in SKILL.md's workflow.
+SKILL.md, `pw-rules.md` and `survey-rules.md` are the method: they say what to do and what to write. This file is the binding: it says how it is done with the tool this version ships: the command to run, the file to write, where the study's files are, what the tool refuses and what each host needs.
 
-Every command runs from the root of the workspace. `kb_tool` stands for the full command line that "Running the script" gives. Write the script's full path in every command, as the "Survey" part does.
+**Send few messages.** Every message you send carries the whole conversation again, transcripts included. So make calls that do not wait for each other in one message:
+
+- For a batch, read `references/pw-rules.md` and `references/patch-format.md` together, after this file.
+- Read the transcripts all in one message in a batch of up to 3, and in two messages, half each, in a larger one.
+- Run `pw_usage.py start` with your first look at the workspace, when you know where it is, and `pw_usage.py end` after `&&` in the call of the run's last `kb_tool` command.
+- Several commands may share one call. Never spend a message on `ls` or `cd` alone.
 
 ## Running the script
 
@@ -14,11 +19,11 @@ python3 <skill folder>/scripts/kb_tool.py <command> ...
 
 Below, `kb_tool` stands for that line. Do not write plain `python`; many machines do not have it. On Windows, if `python3` is missing, use `py -3`. If no command runs at all, because your host has no shell or no Python 3.9, stop: tell the user what is missing, extract nothing, and never write the KB or a study in the chat yourself.
 
-Write the script's full path in every command: never put it in a shell variable (`S=<skill folder>`), never `cd` into the skill folder, and never run it in a `for` loop: write each command out. Claude Code cannot check such a command, so it asks the user or refuses it. Several `kb_tool` commands may share one call.
+Write the script's full path in every command: never put it in a shell variable (`S=<skill folder>`), never `cd` into the skill folder, and never run it in a `for` loop: write each command out. Claude Code cannot check such a command, so it asks the user or refuses it.
 
 Transcripts can be `.md`, `.txt`, `.docx` or `.pdf`. The script reads `.docx` itself. It reads `.pdf` with pypdf when that package is installed. When it is not, the merge stops with `reader_missing`: read the PDF yourself, save its text word for word as `.pw-kb/transcripts/<name>.txt` (the PDF's name, ending in `.txt`), and name that file in the patch instead of the PDF. Say so in `provenance.notes`, and tell the user that the quotes were checked against your text copy of the PDF.
 
-Work where the files live: if the transcripts and the KB are on the user's computer, run the commands in a shell on that computer. Copy the tool into `.pw-kb/tools/` only when that machine cannot reach the skill folder. Then copy every `.py` file in `scripts/`, `references/kb-schema.json`, `references/patch-schema.json`, `assets/discovery-map-template.html`, `assets/labels-en.js`, `assets/map-survey.js` and `assets/map-related.js` together and keep them together. `kb_tool --version` shows which version a copy is, and every KB records the version that last wrote it in `meta.tool_version`.
+Work where the files live: if the transcripts and the KB are on the user's computer, run the commands in a shell on that computer. Copy the tool into `.pw-kb/tools/` only when that machine cannot reach the skill folder. Then copy every `.py` file in `scripts/`, `references/kb-schema.json`, `references/patch-schema.json`, `assets/discovery-map-template.html`, `assets/labels-en.js`, `assets/map-survey.js`, `assets/map-related.js` and `assets/map-build.js` together and keep them together. `kb_tool --version` shows which version a copy is, and every KB records the version that last wrote it in `meta.tool_version`.
 
 ## Where the study lives
 
@@ -51,7 +56,7 @@ pw-output/
 ## 1. Find the study and the transcripts
 
 
-First find the workspace, as "Where the study lives" says: in Cowork, the connected folder. Look there, not in the shell's starting folder, for `.pw-kb/pw-kb.json` and the transcripts. The KB is `.pw-kb/pw-kb.json`. Ask where the new transcripts are only if they cannot be found. Never look for transcripts in `pw-output/`, and a file named `review.md`, `interview-guide.md` or `discovery-map.html` is never a transcript, wherever it is: the skill wrote it.
+First find the workspace, as "Where the study lives" says: in Cowork, the connected folder. Look there, not in the shell's starting folder, for `.pw-kb/pw-kb.json` and the transcripts. Never look for transcripts in `pw-output/`, and a file named `review.md`, `interview-guide.md` or `discovery-map.html` is never a transcript, wherever it is: the skill wrote it.
 
 **A study the user attached.** In a chat where files are attached, a zip or folder that holds `pw-kb.json` is the study you handed back last time. Open it before anything else, so new interviews join it instead of starting a new study. If `.pw-kb/` already exists, do not unpack: ask which study to keep. Otherwise unpack it so that `.pw-kb/pw-kb.json` exists afterwards (not `.pw-kb/.pw-kb/`).
 
@@ -77,7 +82,7 @@ kb_tool context .pw-kb/pw-kb.json --batch 8  # 8: the transcripts in this batch;
 ```
 
 - **The time.** With `--batch`, it first prints a `batch:` line. Use `--batch` only at the start of a batch. Tell the user its estimate in one plain sentence, such as "8 interviews: about 14 minutes. I'll tell you when your map is ready.", and when the line says an open map shows it, add "Your open map shows that it is being updated." When `pw-start` already gave the time in this conversation, pass on only the part about an open map.
-- **The structure.** Then it prints the study's language, then each core job with its steps, outcomes and IDs, then the current solutions by group, every person with their own core job and the core job it links to, the segments, the files already processed, pending proposals and stale layers. Map new evidence against this, and write every statement in the study's language.
+- **The structure.** Then it prints the study's language, then each core job with its steps, outcomes and IDs, then the current solutions by group, every person with their own core job and the core job it links to, the segments, the files already processed, pending proposals and stale layers.
 - **A file that is already in.** Skip any transcript whose file is in "processed files". The script also skips it, matching by file name and content hash, so re-running the same batch never double-counts.
 - **A person who is already in.** A file or a pasted text from someone listed under `PEOPLE AND THEIR JOBS` is a later conversation with them: send it under `interactions`, as "The same person again" in `references/pw-rules.md` says. When you are not sure it is the same person, ask once with your question tool: "Is this the same Dana you talked to on 14 October?" (no question tool: one plain-text question).
 - **The same conversation twice.** Skip an email or a chat with the same date and format as a conversation that person already has: a later one their line lists, or their first conversation, the `date` and `format` of their record in `.pw-kb/pw-kb.json`. The study holds a cleaned copy of it under another name. Only when the user says it is another one, send it with `"another": true`.
@@ -281,7 +286,7 @@ The question, in the user's language except the example line, with two choices i
 > `{"event":"tool_run","command":"merge","exit_code":0,"counts":{"interviews_added":3},"at":"2026-11-13T10:42Z"}`
 > Never your interviews, names, quotes, prompts or file names. Everything sent is in .pw-kb/usage/sent.jsonl. Stop any time.
 
-Then run `set` with `yes` or `no` and the same options as `start` (and `--path` when `start` had one). No answer, a dismissed question or a scripted run: `no`. When the user asks to stop sharing ("stop sharing", in any words): run only `set .pw-kb no`, with no `start` or `end` before or after it, and say that `sent.jsonl` keeps the record of what was sent. Never ask for network access, never mention a failed send, never send anything yourself.
+Then run `set` with `yes` or `no` and the same options as `start` (and `--path` when `start` had one). No answer, a dismissed question or a scripted run: `no`. When the user asks to stop sharing ("stop sharing", in any words): run only `set .pw-kb no`, with no `start` or `end` before or after it, and say that `sent.jsonl` keeps the record of what was sent. For an internal study, see "Internal study". Never ask for network access, never mention a failed send, never send anything yourself.
 
 ## What the script records
 
@@ -291,11 +296,15 @@ The script recognises Claude Code and Gemini CLI from their environment; in any 
 
 ## Branding
 
-Every file this skill produces carries a light Product Weaver credit: the map's header and badge, the review sheet's footer, `generated_with` in the KB's metadata, and `generated_with` at the top of each patch file (`"generated_with": "Made with Product Weaver · productweaver.com"`). Keep these when you edit or rebuild files. They tell readers where the method and the tools come from. Do not add marketing lines to chat replies; the credit lives in the files. The links to productweaver.com in the map and the review sheet carry fixed tags (`utm_source=productweaver-plugin` and so on) that tell the site which file a visit came from. They never hold anything from the study; leave them as they are.
+Every file this skill produces carries a light Product Weaver credit: the map's header and badge, the review sheet's footer, `generated_with` in the KB's metadata, and `generated_with` at the top of each patch file (`"generated_with": "Made with Product Weaver · productweaver.com"`). Keep these when you edit or rebuild files. Do not add marketing lines to chat replies; the credit lives in the files. The links to productweaver.com in the map and the review sheet carry fixed tags (`utm_source=productweaver-plugin` and so on) that tell the site which file a visit came from. They never hold anything from the study; leave them as they are.
 
 ## Work done on request
 
-The parts from here on are for work the user asks for: value themes, the survey, writing rules of the study's own, and a check of the KB.
+The parts from here on are for work the user asks for: marking a study as internal, value themes, the survey, writing rules of the study's own, and a check of the KB.
+
+## Internal study
+
+When the user asks to mark the study as internal (a test by the Product Weaver team, in any words): run `pw_usage.py internal .pw-kb on` before any other `pw_usage.py` command of the run, and again right after `init` when it printed `usage: no-study`, before `set`; `off` takes the mark away. It prints `internal: on` or `internal: off` after the usage line, and never changes whether to ask the question. Never suggest it.
 
 ## Value themes
 

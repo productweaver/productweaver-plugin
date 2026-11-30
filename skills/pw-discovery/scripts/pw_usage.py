@@ -6,11 +6,15 @@ Part of the Product Weaver pw-discovery skill · https://productweaver.com
 Nothing is recorded or sent until the user has said yes. This script asks nothing itself: the skill asks, then runs
   python3 pw_usage.py set <.pw-kb> yes|no [--skill S] [--path P] [--assistant A] [--model M]
   python3 pw_usage.py start <.pw-kb> ...        and        python3 pw_usage.py end <.pw-kb> ... [--guide-written]
-Each prints one line, "usage: <status>", and exits 0, whatever went wrong,
+  python3 pw_usage.py internal <.pw-kb> on|off   marks the study as a test by the Product Weaver team
+Each prints one line, "usage: <status>" (internal adds a second, "internal: on|off"), and exits 0, whatever went wrong,
 except that bad arguments make argparse print its own "usage: pw_usage.py ..." help and exit 2.
 
 Status  ask (no answer yet), on, off (a no, or a settings file that cannot be trusted), no-study (no .pw-kb/ folder),
         disabled (KB_TOOL_USAGE=0 or DO_NOT_TRACK=1 in the environment; wins over everything).
+
+Internal  a study marked `"internal": true` in settings.json, or any study on a machine with PW_INTERNAL=1, sends its
+          events with `"internal": true`, added when they are sent, so Product Weaver can leave its own tests out.
 
 The events and the files are described in references/usage.md. Only the standard library is used.
 """
@@ -59,6 +63,11 @@ UUID4_PATTERN = r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 
 def new_id() -> str:
     return str(uuid.uuid4())
+
+
+def internal_env() -> bool:
+    """True when this machine marks every study as internal (PW_INTERNAL=1)."""
+    return os.environ.get("PW_INTERNAL", "").strip().lower() in ("1", "true", "yes", "on")
 
 
 def disabled() -> bool:
@@ -136,6 +145,9 @@ def read_settings(pw_kb: Path) -> tuple[str, dict]:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError, RecursionError):
         return "off", {}
+    if isinstance(data, dict) and "share" not in data and set(data) <= {"internal"} \
+            and data.get("internal", True) is True:
+        return "ask", data  # marked internal before the question was asked
     if not isinstance(data, dict) or not isinstance(data.get("share"), bool):
         return "off", {}
     if data["share"] is False:
@@ -219,6 +231,16 @@ def prepare_folder(pw_kb: Path) -> Path:
     return folder
 
 
+def kept_mark(data: dict) -> dict:
+    """The internal mark of the settings as they were, to carry into a new answer."""
+    return {"internal": True} if data.get("internal") is True else {}
+
+
+def internal_study(data: dict) -> bool:
+    """Whether this study's events go out marked internal: by its settings or by the machine."""
+    return data.get("internal") is True or internal_env()
+
+
 def yes_settings(pw_kb: Path, now: datetime) -> dict:
     """The settings of a yes. A yes given again keeps the study ID and the cursor; a new one starts at the log's end."""
     state, data = read_settings(pw_kb)
@@ -226,7 +248,7 @@ def yes_settings(pw_kb: Path, now: datetime) -> dict:
         return {**data, "answered_at": utc_stamp(now)}
     return {"share": True, "answered_at": utc_stamp(now), "study": new_id(),
             "log_lines": count_lines(pw_kb / RUN_LOG),
-            "last_ts": now.astimezone(timezone.utc).isoformat()}
+            "last_ts": now.astimezone(timezone.utc).isoformat(), **kept_mark(data)}
 
 
 def set_choice(pw_kb: Path, share: bool, session: Session, now: datetime) -> str:
@@ -240,12 +262,45 @@ def set_choice(pw_kb: Path, share: bool, session: Session, now: datetime) -> str
         data = yes_settings(pw_kb, now)
     else:
         data = {"share": False, "answered_at": utc_stamp(now)}
-        study = read_settings(pw_kb)[1].get("study")
+        before = read_settings(pw_kb)[1]
+        study = before.get("study")
         if matches(UUID4_PATTERN, study):  # the key for a deletion request stays where the README says it is
             data["study"] = study
+        data.update(kept_mark(before))
         (folder / WAITING).unlink(missing_ok=True)
     write_atomic(folder / SETTINGS, (json.dumps(data, indent=2) + "\n").encode("utf-8"))
     return status(pw_kb)
+
+
+def set_internal(pw_kb: Path, mark: bool) -> str:
+    """Mark the study as internal, or take the mark off. It works before the question too: a settings.json that holds
+    only the mark still means "ask". A settings file that cannot be read is left as it is. Returns the status."""
+    if not pw_kb.is_dir():
+        return status(pw_kb)
+    path = usage_folder(pw_kb) / SETTINGS
+    if path.is_file():
+        state, data = read_settings(pw_kb)
+        if not data and state == "off":  # a file to distrust: never rewritten
+            return status(pw_kb)
+    else:
+        data = {}
+    data = {key: value for key, value in data.items() if key != "internal"}
+    if mark:
+        data["internal"] = True
+    if data:
+        folder = prepare_folder(pw_kb)
+        write_atomic(folder / SETTINGS, (json.dumps(data, indent=2) + "\n").encode("utf-8"))
+    else:
+        path.unlink(missing_ok=True)
+    return status(pw_kb)
+
+
+def internal_now(pw_kb: Path) -> str:
+    """What the study's events carry now: "on" when they go out marked internal."""
+    try:
+        return "on" if internal_study(read_settings(pw_kb)[1]) else "off"
+    except Exception:  # noqa: BLE001
+        return "on" if internal_env() else "off"
 
 
 # --- the converter ---------------------------------------------------------------------------------------------
@@ -257,7 +312,7 @@ VERSION_PATTERN = r"[0-9]+\.[0-9]+\.[0-9]+"
 CODE_PATTERN = r"[a-z][a-z0-9_]{0,39}"
 LANGUAGE_PATTERN = r"[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?"
 COMMANDS = ("init", "labels", "context", "merge", "apply", "themes", "overview", "survey", "review", "map", "validate",
-            "migrate")
+            "migrate", "digest", "passage")
 KB_KEYS = ("interviews", "core_jobs", "unlinked_interviews", "steps", "thin_steps", "outcomes", "pending_proposals",
            "solutions", "solution_groups", "themes", "overviews", "stale")
 COUNTS_KEYS = ("interviews_added", "interviews_skipped", "outcomes_added", "step_quotes", "outcome_quotes",
@@ -300,6 +355,7 @@ ALLOWED_FIELDS: dict = {
     "batch_minutes": ("derived", None),
     "attempt": ("derived", None),
     "transcripts_read": ("derived", None),
+    "batch_part": ("derived", None),
 }
 REQUIRED_FIELDS = ("command", "exit_code", "written", "duration_ms")
 
@@ -447,6 +503,8 @@ def derived_fields(line: dict, attempt: int | None, moment: datetime) -> dict:
         found["attempt"] = attempt
     if isinstance(provenance.get("transcripts_read"), list):
         found["transcripts_read"] = len(provenance["transcripts_read"])
+    if "batch_part" in line:
+        found["batch_part"] = line["batch_part"]
     return {key: value for key, value in found.items() if valid_int(value)}
 
 
@@ -720,8 +778,9 @@ def fits_contract(event: object, study: str) -> bool:
                    and fits(("enum", ("macos", "windows", "linux", "other")), event["os"])
                    and matches(r"[0-9]+\.[0-9]+", event["python"]))
     fields, required = EVENT_FIELDS[kind]
-    return (envelope_ok and all(key in event for key in required)
-            and all(key in fields and fits(fields[key], event[key]) for key in event if key not in ENVELOPE_KEYS))
+    return (envelope_ok and all(key in event for key in required) and event.get("internal", True) is True
+            and all(key in fields and fits(fields[key], event[key])
+                    for key in event if key not in (*ENVELOPE_KEYS, "internal")))
 
 
 def read_waiting(folder: Path) -> list[dict]:
@@ -835,13 +894,16 @@ def send_locked(pw_kb: Path, now: datetime, url: str | None = None, budget_s: fl
     deadline = time.monotonic() + budget_s
     if status(pw_kb) != "on":
         return count_lines(folder / WAITING)
-    study = read_settings(pw_kb)[1].get("study", "")
+    settings = read_settings(pw_kb)[1]
+    study = settings.get("study", "")
     on_disk = read_waiting(folder)
     already = sent_ids(folder)
     events = [e for e in on_disk
               if e["id"] not in already and not too_old(e, now) and fits_contract(e, study)][-MAX_WAITING:]
     if len(events) != count_lines(folder / WAITING):
         drop_waiting(folder, {e["id"] for e in on_disk} - {e["id"] for e in events})
+    if internal_study(settings):  # marked when sent, so events recorded before the mark carry it too
+        events = [{**e, "internal": True} for e in events]
     while events and status(pw_kb) == "on":
         batch, too_big = next_batch(events)
         if too_big:
@@ -893,11 +955,20 @@ def build_parser() -> argparse.ArgumentParser:
         sub.add_argument("--model")
         if name == "end":
             sub.add_argument("--guide-written", action="store_true")
+    sub = commands.add_parser("internal")
+    sub.add_argument("pw_kb", help="the study's .pw-kb folder")
+    sub.add_argument("mark", choices=("on", "off"))
     return parser
 
 
 def run(args: argparse.Namespace) -> str:
     pw_kb = Path(args.pw_kb)
+    if args.command == "internal":
+        token = lock_for(pw_kb, LOCK_WAIT_SET_S)
+        try:
+            return set_internal(pw_kb, args.mark == "on")
+        finally:
+            release_lock(token)
     session = Session.make(args.skill, args.path, args.assistant, args.model)
     if args.command == "set":
         now = datetime.now(timezone.utc)
@@ -978,6 +1049,8 @@ def main(argv: list[str] | None = None) -> int:
     except Exception:  # noqa: BLE001 - never a traceback: report what is on disk
         result = real_status(Path(args.pw_kb))
     print(f"usage: {result}")
+    if args.command == "internal":
+        print(f"internal: {internal_now(Path(args.pw_kb))}")
     return 0
 
 

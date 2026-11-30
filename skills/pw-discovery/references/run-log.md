@@ -39,6 +39,7 @@ Commands add their own fields:
 | `counts` | themes | `themes` (that core job's themes after the run), `theme_outcomes` (outcomes in at least one of them), `unassigned` (that job's outcomes in no theme) |
 | `counts` | overview | `overview_gaps` (gaps in the overview just written), `overviews` (core jobs that have an overview after the run) |
 | `counts` | survey | `survey_needs` (the needs the survey asks); with `--estimate`, `estimate_cells` (the ratings the estimate holds) |
+| `batch_part` | merge | Only when the merge moved the batch record, `.pw-kb/batch.json`: how many updates of the batch are in. A merge with `--update` moves it; a merge without moves it only when `context --batch` started a record and the merge added someone |
 | `provenance` | merge | The patch's provenance block without `notes`: `assistant`, `model`, `started`, `transcripts_read` as KB IDs |
 | `backup` | merge, apply, themes, overview, survey, labels, validate, migrate | The backup made before the write, relative to the KB folder |
 | `job` | themes, overview, survey | The core job whose value themes, overview or survey the run was about |
@@ -158,6 +159,16 @@ Each problem has a short stable code. Errors block the command; warnings do not.
 | `estimate_basis` | A cell's quote is missing, or is not that person's quote on the need (`said`), nor on its step or on a tool used at that step (`context`), or its `basis` names the wrong one of the two |
 | `estimate_why` | A cell's `why` is empty or longer than 20 words |
 
+### Errors that refuse a digest
+
+`digest` reports these, and also `quote_not_found`, `quote_empty`, `source_invalid` and `interview_unresolved`. Nothing is written, and a stale text copy beside the digest is removed.
+
+| Code | Meaning |
+|---|---|
+| `digest_shape` | The digest is not JSON, or lacks `file`, `person` with a `role`, `trying_to` or `moments`, or an item has no text, or a moment has no quote or more than two |
+| `moment_kind` | A moment's `kind` is not one of does, judges, uses, stopped, feels, seen_as or other_work |
+| `passage_too_long` | `passage` was asked for more than 20 lines before and after the best line |
+
 ### Warnings
 
 | Code | Meaning |
@@ -170,6 +181,7 @@ Each problem has a short stable code. Errors block the command; warnings do not.
 | `interview_skipped` | An interview is already in the KB, by file name or content hash, or a later conversation already in the KB. A later conversation in `interactions` is skipped the same way, and when its person's interview is skipped |
 | `evidence_dropped` | Patch items whose evidence came only from skipped interviews were dropped |
 | `transcript_changed` | A transcript's content differs from when it was added. An error in `validate` |
+| `digest_thin` | A digest's quotes cover under 5% of its transcript |
 | `transcripts_root_missing` | A `--transcripts` folder or file does not exist |
 | `segment_unknown` | A new interview names a segment the KB does not have |
 | `clarity_two_jobs` | A job or step statement may hold two jobs |

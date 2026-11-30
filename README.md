@@ -303,6 +303,10 @@ recorded or sent.
 - **Where it goes:** to www.productweaver.com, which passes the events on to
   PostHog in the US. We keep them for 2 years. Each event carries a random
   study number, made when you say yes.
+- **Tests by the Product Weaver team:** a study marked `"internal": true` in
+  `.pw-kb/usage/settings.json`, or any study on a machine with `PW_INTERNAL=1`,
+  sends its events marked `internal`, so we can leave our own tests out of the
+  statistics. Ask your assistant to "mark this study as internal".
 - **See what was sent:** open `.pw-kb/usage/sent.jsonl`. It holds every event
   exactly as it left.
 - **Stop:** tell your assistant to stop sharing. Without the assistant, change

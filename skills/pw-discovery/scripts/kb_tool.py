@@ -72,7 +72,7 @@ try:  # optional: richer schema messages. jsonschema before 4.0 (3.2 on Ubuntu 2
 except ImportError:  # pragma: no cover - depends on the machine
     _LibraryValidator = None
 
-__version__ = "0.19.0"
+__version__ = "0.20.0"
 SCHEMA_VERSION = 3  # what a study is written as, and below which it needs `migrate`
 SCHEMA_NEWEST = 4  # the newest a command reads: written once a study holds or plans a later conversation
 
@@ -2956,6 +2956,9 @@ def write_layer(args: argparse.Namespace, report: Report, result: Json, lines: l
         result["backup"] = commit(args, candidate)
         result["written"] = True
         lines += [f"wrote {summary}", f"backup: {result['backup']}"]
+        if layer == "overview":  # the overview ends a batch
+            with contextlib.suppress(Exception):
+                _sibling("kb_batch").finish(args.kb)
     return finish_write(args, report, result, lines)
 
 
@@ -3016,12 +3019,14 @@ def _merge_verdict(out: MergeOutput, entry: Json, candidate: Json, copies: list[
     copy_transcripts(out.args.kb, copies)  # before the KB is written, so it never cites a missing copy
     out.result["backup"] = commit(out.args, candidate)
     out.result["written"] = True
-    batch_in = False
-    with contextlib.suppress(Exception):  # an open map hears that the batch is in; never fails the merge
-        batch_in = _sibling("kb_map").batch_merged(out.args.kb, len(entry.get("added_interviews") or [])
-                                                   + len(entry.get("added_interactions") or []))
-    out.verdict += [f"merged: {entry['summary']}", f"backup: {out.result['backup']}"]
-    if batch_in:  # only the overview ends a batch: until it is written, an open map says the study is being updated
+    batch_in, said = False, ""
+    added = (entry.get("added_interviews") or []) + [x["interview"] for x in entry.get("added_interactions") or []]
+    with contextlib.suppress(Exception):  # an open map hears what is in; never fails the merge
+        batch_in = _sibling("kb_map").batch_merged(out.args.kb, len(added))
+    with contextlib.suppress(Exception):  # so does the batch record, on its own
+        said = _sibling("kb_batch").merged(out.args, added)
+    out.verdict += [f"merged: {entry['summary']}", f"backup: {out.result['backup']}"] + ([said] if said else [])
+    if batch_in and not said:  # only the overview ends a batch: until then an open map says the study is updated
         out.verdict.append("batch: every transcript is in. Write the overview next: until then an open map "
                            "says the study is being updated.")
     if copies:
@@ -3498,6 +3503,7 @@ def cmd_context(args: argparse.Namespace) -> int:
     kb = load_kb(args.kb)
     data = context_data(kb)
     data["labels_missing"] = study_labels(kb, args.kb)[1]
+    _sibling("kb_batch").owed(args, data)  # first: what a batch that stopped still owes
     if args.batch is not None:  # a batch starts: how long it takes; an open map says the study is being updated
         data["batch"] = _sibling("kb_map").start_batch(args)
     if args.json:
@@ -3719,12 +3725,17 @@ def cmd_labels(args: argparse.Namespace) -> int:
 # ---------- map ----------
 MAP_SCHEMA = f"/* @kb-schema:{SCHEMA_NEWEST} */"  # the template can draw a KB of this schema version
 # English labels ship beside the template (size limit); `map` inlines them so each map works offline.
-MAP_ASSETS = (LABELS_FILE, "map-survey.js", "map-related.js")
+MAP_ASSETS = (LABELS_FILE, "map-survey.js", "map-related.js", "map-build.js")
 
 
 def cmd_map(args: argparse.Namespace) -> int:
     """Rebuild the interactive map. The code is in kb_map.py, loaded only for this command."""
     return _sibling("kb_map").cmd_map(args)
+
+
+def cmd_digest(args: argparse.Namespace) -> int:
+    """Check digests against their transcripts. The code is in kb_digest.py, loaded only for this command."""
+    return _sibling("kb_digest").cmd_digest(args)
 
 
 def cmd_survey(args: argparse.Namespace) -> int:
@@ -3953,6 +3964,37 @@ def cmd_migrate(args: argparse.Namespace) -> int:
     return _sibling("kb_migrate").cmd_migrate(args)
 
 
+def merge_args(sp: argparse.ArgumentParser) -> None:
+    sp.add_argument("patch", help="the patch, a JSON file")
+    sp.add_argument("--transcripts", action="append",
+                    help="folder or file with new transcripts; repeat for several. "
+                         f"{KB_FOLDER}/{COPIES}/ is always read first")
+    sp.add_argument("--update", choices=["goals", "needs", "solutions"],
+                    help="this patch is one update of a batch sent in three: the batch record says what is still owed")
+    sp.add_argument("--dry-run", action="store_true", help="run every check, write nothing")
+    sp.add_argument("--json", action="store_true", help="print the result as one JSON object")
+
+
+def digest_args(sp: argparse.ArgumentParser) -> None:
+    sp.add_argument("digests", nargs="+", help="the digest files, JSON")
+    sp.add_argument("--transcripts", action="append",
+                    help=f"folder or file with transcripts; repeat for several. {KB_FOLDER}/{COPIES}/ is read first")
+    sp.add_argument("--json", action="store_true", help="print the result as one JSON object")
+
+
+def cmd_passage(args: argparse.Namespace) -> int:
+    """Print a short passage of a transcript. The code is in kb_digest.py, loaded only for this command."""
+    return _sibling("kb_digest").cmd_passage(args)
+
+
+def passage_args(sp: argparse.ArgumentParser) -> None:
+    sp.add_argument("transcript", help="the transcript's file name")
+    sp.add_argument("--near", required=True, help="some words from the place you look for")
+    sp.add_argument("--lines", type=int, default=6, help="lines to print before and after the best line (max 20)")
+    sp.add_argument("--transcripts", action="append",
+                    help=f"folder or file with transcripts; repeat for several. {KB_FOLDER}/{COPIES}/ is read first")
+
+
 # ---------- cli ----------
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -3983,12 +4025,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--batch", type=int, metavar="N", help="N new transcripts are about to be read: say how long "
                     "that takes, and an open map shows that the study is being updated")
     sp = command("merge", cmd_merge, "check a patch and fold it into the KB")
-    sp.add_argument("patch", help="the patch, a JSON file")
-    sp.add_argument("--transcripts", action="append",
-                    help="folder or file with new transcripts; repeat for several. "
-                         f"{KB_FOLDER}/{COPIES}/ is always read first")
-    sp.add_argument("--dry-run", action="store_true", help="run every check, write nothing")
-    sp.add_argument("--json", action="store_true", help="print the result as one JSON object")
+    merge_args(sp)
     publishes(sp)
     sp = command("apply", cmd_apply, "decide on a proposed change")
     sp.add_argument("id", help="proposal ID, such as P3")
@@ -4003,6 +4040,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--out")
     sp.add_argument("--open", action="store_true",
                     help="also show the map in the default browser; set KB_TOOL_OPEN=0 to never do so")
+    digest_args(command("digest", cmd_digest, "check digests, facts and quotes from a transcript, against it"))
+    passage_args(command("passage", cmd_passage, "print a few lines of a transcript around the words you give"))
     sp = command("themes", cmd_themes, "check one core job's value themes and write them")
     sp.add_argument("themes", help="a JSON file with `job` and `themes`, the full set for that core job")
     sp.add_argument("--dry-run", action="store_true", help="run every check, write nothing")

@@ -150,6 +150,7 @@ def start_batch(args: argparse.Namespace) -> Json:
     if n < 1:
         raise kt.KbError("--batch takes the number of new transcripts about to be read: 1 or more",
                          code="batch_invalid")
+    kt._sibling("kb_batch").start(args.kb, n, now_iso(), minutes(n) * 60)  # kept as it is while it still owes
     path, now = live_path(args.kb), dt.datetime.now().astimezone()
     old = read_status(path)
     shown = "none"
@@ -179,6 +180,20 @@ def batch_merged(kb_path: str, added: int) -> bool:
     done += added
     phase = "summary" if done >= work["n"] else "reading"
     return write_status(path, {**old, "work": {**work, "done": done, "phase": phase}}) and phase == "summary"
+
+
+def work_of(kb_path: str, old_work: Json | None) -> Json | None:
+    """The `work` a map write puts in status.js: what the batch record says, or `old_work` when there is no record. A
+    batch merged in several plain patches stays "reading" until every conversation is in."""
+    record = kt._sibling("kb_batch").read(kb_path)
+    if not record or not all(isinstance(record.get(k), int) for k in ("n", "expect_s")):
+        return old_work
+    people = record.get("people") if isinstance(record.get("people"), list) else []
+    phase = kt._sibling("kb_batch").phase(record)
+    if phase == "summary" and len(people) < record["n"]:
+        phase = "reading"
+    return {"phase": phase, "n": record["n"], "done": len(people), "since": record.get("since"),
+            "expect_s": record["expect_s"]}
 
 
 def has_local_browser() -> bool:
@@ -229,6 +244,10 @@ def map_data(kb: Json, args: argparse.Namespace) -> tuple[Json, int]:
     if kt.overviews_of(kb):  # the written findings of the Overview view; the map counts the rest itself
         data["overview"] = kb["overview"]
     data["generated"] = map_stamp()
+    record = kt._sibling("kb_batch").read(args.kb)
+    owes = record.get("owes")
+    if isinstance(owes, list) and owes:  # the map says what is still to come; build_id leaves it out
+        data["generated"]["work"] = {"since": record.get("since"), "expect_s": record.get("expect_s"), "owes": owes}
     if kb.get("survey"):  # the Survey view draws these figures; it computes none itself
         survey = kt._sibling("kb_survey")
         jobs = [str(j["id"]) for j in kb["core_jobs"] if survey.survey_of(kb, str(j["id"]))]
@@ -270,7 +289,7 @@ def build_id(template: str, data: Json) -> str:
     """A hash of the map as it would be written, without its time. The guides say the day they were made: that day is
     left out too, so the first rebuild of a new day with no change keeps the build."""
     day = kt.today()
-    same = {**data, "generated": {**data["generated"],
+    same = {**data, "generated": {**{k: v for k, v in data["generated"].items() if k != "work"},
                                   "guides": {k: v.replace(day, "") for k, v in data["generated"]["guides"].items()}}}
     return hashlib.sha256(embed_kb(template, js_json(same)).encode("utf-8")).hexdigest()[:12]
 
@@ -293,7 +312,7 @@ def cmd_map(args: argparse.Namespace) -> int:
     write_atomic(out, embed_kb(template, js_json(data)))  # first the map, then the status that names it
     args.run.note(out=args.run.relative(out))
     # a rebuild run by a write in the middle of a batch (release B1: merge, themes) keeps "being updated" on screen
-    work = old.get("work") if getattr(args, "via", None) in ("merge", "themes") else None
+    work = work_of(args.kb, old.get("work")) if getattr(args, "via", None) in ("merge", "themes") else None
     shown = ("ok" if write_status(path, {"build": build, "at": data["generated"]["at"], "work": work}) else "failed"
              ) if live else "off"
     args.run.note(live=shown, tab=tab)

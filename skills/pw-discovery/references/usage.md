@@ -49,6 +49,7 @@ Every event carries these fields, first, in this order.
 | `model` | `^[a-z0-9][a-z0-9.-]{0,47}$` or `null` | The model ID, when the assistant gives it |
 | `os` | `macos`, `windows`, `linux` or `other` | The operating system family |
 | `python` | `^[0-9]+\.[0-9]+$` | Python major and minor version, such as `3.11` |
+| `internal` | `true`, optional, last | A test by the Product Weaver team, left out of the statistics: the study is marked `"internal": true` in `settings.json` (`pw_usage.py internal .pw-kb on`), or the machine has `PW_INTERNAL=1` in its environment. Added when the event is sent, so events recorded before the mark carry it too. Left out otherwise |
 
 ## Events
 
@@ -84,7 +85,7 @@ One per run-log line after the yes. Fields marked "optional" are present only wh
 
 | Field | Type or allowed values | Meaning |
 |---|---|---|
-| `command` | `init`, `labels`, `context`, `merge`, `apply`, `themes`, `overview`, `survey`, `review`, `map`, `validate` or `migrate` | The command that ran |
+| `command` | `init`, `labels`, `context`, `merge`, `apply`, `themes`, `overview`, `survey`, `review`, `map`, `validate`, `migrate`, `digest` or `passage` | The command that ran |
 | `exit_code` | int from 0 to 2 | 0 success, 1 refused or failed with a message, 2 crashed |
 | `written` | bool | Whether the run changed the KB file |
 | `duration_ms` | int from 0 to 86,400,000, rounded to the nearest 100 | How long the run took |
@@ -112,6 +113,7 @@ One per run-log line after the yes. Fields marked "optional" are present only wh
 | `batch_minutes` | int, optional | `merge` with provenance: the minutes from `provenance.started` to the run's `ts`, rounded to the nearest minute |
 | `attempt` | int, optional | `merge`: 1 plus the number of earlier lines of the run log with the same `patch_sha256` |
 | `transcripts_read` | int, optional | `merge` with provenance: how many transcripts `provenance.transcripts_read` lists |
+| `batch_part` | int, optional | `merge`: which write of its batch this is, counted from 1. A batch is counted once, by its line with `batch_part` 1 |
 
 ### `counts`
 

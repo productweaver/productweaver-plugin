@@ -1014,6 +1014,7 @@ table.kit-calls{width:100%;border-collapse:collapse;font-size:inherit}
 <script src="labels-en.js"></script>
 <script src="map-survey.js"></script>
 <script src="map-related.js"></script>
+<script src="map-build.js"></script>
 <script>
 /* @kb-schema:4 */ /* @live:1 */ /* draws KBs of schema 4 and 3 (and 2, the same data in YAML), with one or more core jobs, and still reads schema 1 */
 /* @kb-data:start */
@@ -2007,7 +2008,7 @@ const ovHeard = (n,total) => `<span class="ov-heard"><i style="--w:${Math.round(
 const ovQuote = q => !q || !q.quote ? "" : quoteHTML(q);
 const ovStep = (n,ask,answer,body) => `<section class="ov-blk ov-step" id="ov-s${n}"><p class="ov-ask"><b>${n}</b>${ask}</p><h2 class="ov-ans">${esc(fullStop(answer))}</h2>${body}</section>`;
 const ovText = text => text ? `<p class="ov-body">${esc(text)}</p>` : "";
-const ovAsk = () => th("map.ov.ask");
+const ovAsk = () => th(pwBuild.busy()?"map.ov.coming":"map.ov.ask");
 
 /* Who the study is about, the subject of every sentence below. The assistant writes it in the overview; an older
    overview, or none, falls back to the core job's executor with the plain person icon. */
@@ -2702,7 +2703,7 @@ function lvWorkText(w){
   const left = Math.ceil((w.since+w.expect-Date.now())/60000);
   return t("map.live.busy", {left:left>0 ? t("map.live.left", {n:left}) : t("map.live.late")});
 }
-const lvDoing = w => w.phase==="summary" ? t("map.live.writing") : t("map.live.reading", {n:w.n});
+const lvDoing = w => t("map.live."+(w.phase==="summary"?"writing":w.phase), {n:w.n});
 const lvWorkTip = w => sentences(lvDoing(w), t("map.live.busy_tip"));
 const lvWorkSay = w => sentences(lvWorkText(w)+t("map.text.full_stop"), lvWorkTip(w));
 function lvStamp(){

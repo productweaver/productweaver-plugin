@@ -54,7 +54,7 @@ A study's language cannot change once it has interviews, because its statements 
 
 ## Workflow
 
-When the user only asks to stop sharing usage statistics, skip the workflow and follow `references/files-and-commands.md`, "Usage statistics". When the user only answers a decision, such as "In my Product Weaver study, the goal is right: …", skip the workflow too: load the context to find the decision, read `references/decisions.md` and act as its "Act on the answer" says. That run starts and ends as "Usage statistics" says, like every run.
+When the user only asks to stop sharing usage statistics or to mark the study as internal, skip the workflow and follow `references/files-and-commands.md`, "Usage statistics". When the user only answers a decision, such as "In my Product Weaver study, the goal is right: …", skip the workflow too: load the context to find the decision, read `references/decisions.md` and act as its "Act on the answer" says. It still starts and ends as "Usage statistics" says.
 
 ### 1. Find the study and the transcripts
 

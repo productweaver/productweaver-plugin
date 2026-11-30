@@ -4,6 +4,30 @@ Changes to the productweaver plugin, newest first. Versions follow semantic
 versioning. Releases after 0.8.0 group their changes under What's new, What's
 improved and What's fixed.
 
+## 0.20.0 — 2026-11-30
+
+### What's new
+
+- **A study can be marked as internal.** Say "mark this study as internal"
+  to your assistant, or set `PW_INTERNAL=1` in your environment. Its usage
+  events then carry `"internal": true`, so tests by the Product Weaver team
+  are left out of the statistics. It changes nothing else, and the usage
+  question is still asked.
+
+### What's improved
+
+- **`pw-discovery` sends less text to the model.** Your assistant now reads
+  its rules files together, and your interviews in one or two goes, instead
+  of one file at a time. Each message it sends carries the whole
+  conversation again, so fewer messages mean less text sent. In one test
+  run, adding 3 interviews to a study sent about a third less.
+- **An open map shows the new interviews while the overview is written.**
+  When your assistant has added new interviews but not yet written the
+  overview, an open map now shows the Map view, with the new needs, and its
+  Overview says that the written findings come when your assistant is done.
+  Before, the map could open on an Overview that did not show the new
+  interviews yet.
+
 ## 0.19.0 — 2026-11-24
 
 ### What's new

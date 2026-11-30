@@ -8,6 +8,7 @@ Your answer travels with the study folder. Delete the `usage/` folder before you
 
 Two settings in your environment switch usage statistics off for every study on your machine.
 They are `KB_TOOL_USAGE=0` and `DO_NOT_TRACK=1`. With either one, nothing is recorded or sent.
+`"internal": true` in `settings.json`, or `PW_INTERNAL=1`, marks tests by Product Weaver, left out of the statistics.
 
 More: https://www.productweaver.com/privacy
 

@@ -194,6 +194,37 @@
       "minimum": 0,
       "description": "How many of the map's and the review sheet's labels still show in English. 0 in an English study."
     },
+    "batch_owes": {
+      "type": "object",
+      "description": "Present only while the batch record, `.pw-kb/batch.json`, owes something: a batch sent as updates stopped before its overview. Finish it before another batch starts.",
+      "required": [
+        "owes",
+        "people"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "owes": {
+          "type": "array",
+          "minItems": 1,
+          "description": "What is still to come, in order.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "needs",
+              "solutions",
+              "overview"
+            ]
+          }
+        },
+        "people": {
+          "type": "array",
+          "description": "The people the batch added, whose digests are in `.pw-kb/digests/`.",
+          "items": {
+            "$ref": "#/$defs/interview_id"
+          }
+        }
+      }
+    },
     "batch": {
       "type": "object",
       "description": "Present only with `--batch N`: how long reading N new transcripts takes.",
