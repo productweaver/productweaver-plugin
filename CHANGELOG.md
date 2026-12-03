@@ -4,6 +4,16 @@ Changes to the productweaver plugin, newest first. Versions follow semantic
 versioning. Releases after 0.8.0 group their changes under What's new, What's
 improved and What's fixed.
 
+## 0.21.1 — 2026-12-02
+
+### What's fixed
+
+- **The map's header no longer hides behind its views.** In a map with
+  both a Survey and a Glossary view, on a screen about 1280 pixels wide,
+  the views covered the end of "Customer discovery map" at the top left.
+  Now those words step aside when there is no room for them, and come back
+  on a wider screen.
+
 ## 0.21.0 — 2026-12-02
 
 ### What's new
