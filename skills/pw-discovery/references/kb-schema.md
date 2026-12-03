@@ -26,6 +26,7 @@ One JSON file, `.pw-kb/pw-kb.json` at the root of the workspace, holds a whole s
   "proposed_changes": [],
   "changelog": [],
   "value_themes": {"themes": []},
+  "glossary": {"terms": []},
   "overview": {"jobs": []}
 }
 ```
@@ -40,6 +41,7 @@ One JSON file, `.pw-kb/pw-kb.json` at the root of the workspace, holds a whole s
 - `proposed_changes`: structural changes waiting for a decision
 - `changelog`: what happened to the KB, and when
 - `value_themes`: a few needs that group the outcomes, optional, built on request
+- `glossary`: the words, abbreviations, roles, organizations and tools of the customers' field, optional, built on request
 - `overview`: the study as a short story with what to do next, optional
 - `survey`: one survey per core job, the questions a respondent answers, optional, built on request
 - `simulation`: the estimate, how each person would rate each need of a survey, optional, built on request
@@ -326,6 +328,35 @@ A few needs, in the customer's voice, that group the desired outcomes of a core 
 | `interviews`, `interview_count`, `quote_count` | | no | *Computed.* Who is quoted on its outcomes, how many people that is, and how many quotes those outcomes hold |
 
 The counts are a signal from interviews, not a survey score. A theme with no `id` was written by hand before the `themes` command existed. The script keeps it, does not check or count it, and drops it the first time `themes` writes that layer.
+
+## `glossary`
+
+The words of the customers' field, each with its meaning and the quotes where people said it, so a team reads the same words the same way. The layer is optional and built on request. `kb_tool.py glossary` writes it and checks it.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `started` | date | no | When the glossary was begun |
+| `terms` | list of words | no | The live words, in ID order |
+| `removed` | list | no | Words taken out: `{id, term, date}`. Their IDs are never given out again |
+
+**`glossary.terms[]`**
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | `"W<n>"` | yes | `W3` is the third word. Study-wide, never reused |
+| `term` | string | yes | The word as people say it. At most 6 words |
+| `kind` | string | yes | `jargon`, `abbreviation`, `role`, `organization` or `tool`. The script checks it |
+| `meaning` | string | yes | What it means. At most 30 words |
+| `aka` | list of strings | no | Other ways people say it. No word may belong to two terms, in `term` or `aka`, in any letter case |
+| `differs` | string | no | How people use it differently from the usual meaning. At most 30 words |
+| `see_also` | list of word IDs | no | Related words. Each must be a live word |
+| `solution` | solution ID | no | The solution this word names. It must be a live solution |
+| `evidence` | list | yes | Quotes where people said it: `{interview, source, quote, name}`. `validate` checks each against its transcript |
+| `added` | date | no | When the word entered the glossary |
+| `history` | list | no | What the word was before a change, with its date |
+| `interviews`, `people`, `quote_count` | | no | *Computed.* Who said it, how many people that is, and how many quotes it holds |
+
+An `abbreviation` also counts as a known acronym of the study's writing rules, as if it were in `meta.style.acronyms`. A study without this layer is saved as it was.
 
 ## `overview`
 

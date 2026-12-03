@@ -23,7 +23,7 @@ Write the script's full path in every command: never put it in a shell variable 
 
 Transcripts can be `.md`, `.txt`, `.docx` or `.pdf`. The script reads `.docx` itself. It reads `.pdf` with pypdf when that package is installed. When it is not, the merge stops with `reader_missing`: read the PDF yourself, save its text word for word as `.pw-kb/transcripts/<name>.txt` (the PDF's name, ending in `.txt`), and name that file in the patch instead of the PDF. Say so in `provenance.notes`, and tell the user that the quotes were checked against your text copy of the PDF.
 
-Work where the files live: if the transcripts and the KB are on the user's computer, run the commands in a shell on that computer. Copy the tool into `.pw-kb/tools/` only when that machine cannot reach the skill folder. Then copy every `.py` file in `scripts/`, `references/kb-schema.json`, `references/patch-schema.json`, `assets/discovery-map-template.html`, `assets/labels-en.js`, `assets/map-survey.js`, `assets/map-related.js` and `assets/map-build.js` together and keep them together. `kb_tool --version` shows which version a copy is, and every KB records the version that last wrote it in `meta.tool_version`.
+Work where the files live: if the transcripts and the KB are on the user's computer, run the commands in a shell on that computer. Copy the tool into `.pw-kb/tools/` only when that machine cannot reach the skill folder. Then copy every `.py` file in `scripts/`, `references/kb-schema.json`, `references/patch-schema.json`, `assets/discovery-map-template.html`, `assets/labels-en.js`, `assets/map-survey.js`, `assets/map-related.js`, `assets/map-themes.js`, `assets/map-glossary.js` and `assets/map-build.js`, keeping them together. `kb_tool --version` shows which version a copy is, and every KB records the version that last wrote it in `meta.tool_version`.
 
 ## Where the study lives
 
@@ -116,7 +116,7 @@ A merge first copies the new transcripts into `.pw-kb/transcripts/` and the curr
 ## 6. The review sheet and the map
 
 
-`merge`, `apply`, `themes` and `overview` rebuild `review.md`, `interview-guide.md` and the map after each write, so reviewers never open a stale picture. Each prints the map's `link:` line and the `Open the link` line, which says what a map that is already open does. Do not run `review` and `map` after them.
+`merge`, `apply`, `themes`, `glossary` and `overview` rebuild `review.md`, `interview-guide.md` and the map after each write, so reviewers never open a stale picture. Each prints the map's `link:` line and the `Open the link` line, which says what a map that is already open does. Do not run `review` and `map` after them.
 
 After a merge that added interviews or later conversations, write the overview, as SKILL.md's "Write the overview" describes, also for a single follow-up. When the merge printed `batch: every transcript is in`, an open map says the study is being updated until the overview is written. The map opens on it, `review.md` and `interview-guide.md` show its plan for the next interviews, and a merge marks the old one out of date. On a first batch, the overview is the last write before your report, so add `--open` to it:
 
@@ -128,7 +128,7 @@ kb_tool overview .pw-kb/pw-kb.json .pw-kb/patches/<YYYY-MM-DD>-overview-<job>.js
 
 - `pw-output/review.md` is a plain sheet listing decisions waiting, what is new since the last merge, the job map by stage with how many people back each step, and the next interviews: where the study stands, the plan and every thin spot.
 - `pw-output/interview-guide.md` is that plan as a guide to take into the calls: who to find, what to ask, what to listen for. Every rebuild rewrites it once the study has an overview.
-- `pw-output/discovery-map.html` is the interactive map, for people who do not know the method. It is one file with the KB inside: it opens in any browser and works offline. Its views are Overview, Map, Solutions, Value themes, Survey and Next interviews; a view shows once the study has something for it. An open map updates itself a few seconds after each rebuild and keeps the reader's place.
+- `pw-output/discovery-map.html` is the interactive map, for people who do not know the method. It is one file with the KB inside: it opens in any browser and works offline. Its views are Overview, Map, Solutions, Value themes, Survey, Glossary and Next interviews; a view shows once the study has something for it. An open map updates itself a few seconds after each rebuild and keeps the reader's place.
 
 **Put the map in front of the user.** Read `references/open-files.md` once per session and do what it says for your host: one link, or the host's file card, that opens `pw-output/discovery-map.html`. The interview guide is in the map's Next interviews tab. The decisions waiting are near the top of its Overview, under "Decisions for you". Name the tab or the heading in words. Every write and `map` print a `link:` line with the map's `file://` address. When the commands ran on another machine (the address starts with a folder the user does not have, such as `/sessions/` or `/mnt/`), that address does not open for them, and `open-files.md` says what to give instead.
 
@@ -300,7 +300,7 @@ Every file this skill produces carries a light Product Weaver credit: the map's 
 
 ## Work done on request
 
-The parts from here on are for work the user asks for: marking a study as internal, value themes, the survey, writing rules of the study's own, and a check of the KB.
+The parts from here on are for work the user asks for: marking a study as internal, value themes, the domain glossary, the survey, writing rules of the study's own, and a check of the KB.
 
 ## Internal study
 
@@ -342,6 +342,43 @@ kb_tool themes .pw-kb/pw-kb.json .pw-kb/patches/<file>.json
 The tool refuses a theme that cites an outcome or a quote the KB does not hold, and warns about a set that is too large, too small or overlapping. A refused file writes nothing: fix what it refuses and run the same command again; weigh what it warns about. It replaces that core job's themes, keeps their IDs, leaves other core jobs alone, prints what changed and rebuilds the review sheet and the map.
 
 The user changes themes by telling you. Edit the file and run `themes` again.
+
+## Domain glossary
+
+The rules are in `glossary-rules.md`. This part is for the user's request and for every change to the glossary outside a batch. A batch adds words and quotes through its patch's `glossary` part, as `patch-format.md`, "Domain glossary", says.
+
+1. With no study yet, start one, as part 1 says from its step 3. With no transcripts, ask the study's language in the question call of its step 4.
+2. Run `context`. When the study has a glossary, it prints a `GLOSSARY (N words)` block: each word's ID, the word, its kind, its other names and how many people said it.
+3. Write `.pw-kb/patches/<date>-glossary.json`. It holds `add`, `update` and `remove`, each a list, and no other key. The first time, it holds only `add`, with every word:
+
+```json
+{
+  "add": [
+    {"term": "Recall", "kind": "jargon", "aka": ["recall list"],
+     "meaning": "Patients who are due for a check-up or cleaning. The front desk calls them to book the visit."},
+    {"term": "PPO", "kind": "abbreviation", "aka": ["PPO plan"],
+     "meaning": "A dental insurance plan. It decides how much the clinic may charge for each treatment.",
+     "evidence": [{"interview": "05", "source": "transcript",
+                   "quote": "The PPO decides what we're allowed to charge for a crown."}]}
+  ]
+}
+```
+
+- `add`: `term`, `kind` and `meaning` are required; `aka`, `differs`, `see_also`, `solution` and `evidence` are optional. The tool gives each new word its ID (`W1`, `W2`…).
+- `update`: the word's `id` and only the fields that change. A field you give replaces the stored one, except `evidence`, which adds quotes and keeps the old ones. `"differs": ""` takes "How they use it" away. `differs` needs a quote of the word, stored or sent with it (`differs_unheard`). Name each ID once in `update` and once in `remove`.
+- `remove`: a list of IDs, such as `["W7"]`. The tool also takes the word out of every other word's `see_also`, and never gives its ID out again.
+- `see_also` names IDs the glossary already holds. In an `add`, it may also name another word added in the same file by its exact `term`, such as `"see_also": ["Recall"]`: the tool writes that word's new ID. An `update` names IDs only.
+- Evidence cites an interview of the study by its ID (`"05"`), with `source` as in `patch-format.md`. Each quote must be word for word in its transcript.
+- After the first build, never send the whole set again: send only what changes, so the quotes that batches added stay.
+- An `update` that gives a word its first quote also sends its `meaning`, cut to what people said. Without it, the tool warns (`term_meaning_unread`).
+
+4. Write it:
+
+```
+kb_tool glossary .pw-kb/pw-kb.json .pw-kb/patches/<file>.json
+```
+
+`--dry-run` runs every check and writes nothing. A refused file writes nothing: fix what it names and run the same command again. The codes are in `run-log.md`, "Errors that refuse glossary changes": for `term_duplicate`, send an `update` with the ID it names, not an `add`. A word has at most 6 words and a meaning at most 30 (`clarity_length`). The tool prints each word added, updated or removed, with how many people said it, then rebuilds the review sheet and the map. When the study has no interviews yet, add `--open`: the map opens on its Glossary view, the only view it has. Then put the map in front of the user as part 6 says.
 
 ## Survey
 

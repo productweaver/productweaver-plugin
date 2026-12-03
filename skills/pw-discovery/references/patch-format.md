@@ -205,6 +205,7 @@ What each key is for:
 - `new_solutions`: only when no solution in `context` is the same thing. `kind` is `product`, `everyday_tool`, `people` or `own_method`. `group` is a group key from `context`, or one from `solution_groups` above. A use's `status` is `current` (the default) or `stopped`.
 - `solution_evidence`: more quotes for a solution already in the KB (ID from `context`). Add `"status": "stopped"` when the person gave it up for that step, as a later conversation may say.
 - `proposed_changes`: structural changes, stored as pending for the user to decide.
+- `glossary`: only for a study that has a glossary; see "Domain glossary" below.
 - `bootstrap`: ONLY for a KB that has no core job yet. A related job is one more entry, after the main jobs, with `"related_to": "A"`: the letter of its main job. One entry per core job, with the IDs `"A"`, `"B"`, `"C"`… in order. `A` is the job most people have as their main job, and each job's steps are numbered in stage order.
 
 A bootstrap's core jobs and steps exist for the rest of the same patch: its new interviews may link to `"A"` and `"B"`, and its `step_evidence` and `new_outcomes` may cite `"A.2"` or `"B.1"`. Bootstrap steps carry no quotes of their own; put the quotes in `step_evidence`. Steps with no quote yet are allowed and show up as thin steps to ask about next.
@@ -270,6 +271,25 @@ A current solution is what someone uses today to get a step done: a product, an 
 - **`"status": "stopped"`** marks a solution the person used for that step and gave up. Pick the quote that says why. Leave `status` out for what they use now.
 
 Solution quotes do not count as evidence for the step. When the passage also shows the person doing the step, add it to `step_evidence` too.
+
+## Domain glossary
+
+`glossary` adds words and quotes to a study that already has a glossary. It has `add` and `update`, both lists. A removal is refused here: use the `glossary` command. A study with no glossary refuses the part (`glossary_missing`): ask the user before starting one.
+
+- `add`: `term`, `kind` (`jargon`, `abbreviation`, `role`, `organization` or `tool`) and `meaning` are required. `aka`, `differs`, `see_also`, `solution` and `evidence` are optional. A word already in the glossary, by its name or an `aka`, is refused (`term_duplicate`): send an `update`. `differs` needs a quote of the word (`differs_unheard`).
+- `update`: the word's `id` (from `context`) and the fields that change. `evidence` adds quotes; the old ones stay. A word's first quote comes with its `meaning`, cut to what people said; without it, the merge warns (`term_meaning_unread`).
+- The same batch twice changes nothing: quotes from a skipped interview are cut, and an `add` or `update` the glossary already holds as it is goes (`term_repeated`). Any other key in the part is refused (`glossary_file`).
+- `see_also` names IDs from `context`. In an `add`, it may also name another word added in the same part by its exact `term`.
+- A quote cites its interview as everywhere else: the `key` of a new interview of the same patch (`"n1"`) or the ID of one in the study (`"01"`). Each quote must be word for word in the transcript.
+
+```json
+"glossary": {
+  "add": [{"term": "Recall list", "kind": "jargon", "meaning": "The patients the clinic calls back for a check-up.",
+           "evidence": [{"interview": "n1", "source": "transcript", "quote": "We work the recall list every Monday."}]}],
+  "update": [{"id": "W1", "meaning": "The person who cleans the teeth. In this clinic the hygienist sees each patient first.",
+              "evidence": [{"interview": "n1", "source": "transcript", "quote": "Our hygienist sees every patient before the doctor does."}]}]
+}
+```
 
 ## Linking interviews to core jobs
 

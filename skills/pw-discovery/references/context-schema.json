@@ -17,6 +17,7 @@
     "pending_proposals",
     "current_solutions",
     "value_themes",
+    "glossary",
     "overview",
     "stale",
     "schema_version",
@@ -132,6 +133,54 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/outcome_text"
+          }
+        }
+      }
+    },
+    "glossary": {
+      "type": ["object", "null"],
+      "description": "The live glossary words, sorted by term, so a batch adds only new ones. null when the study has no glossary.",
+      "required": [
+        "started",
+        "terms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "started": {
+          "type": "string"
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "term",
+              "kind",
+              "aka",
+              "people"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "term": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "aka": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "people": {
+                "type": "integer"
+              }
+            }
           }
         }
       }

@@ -200,6 +200,13 @@ needs look unmet. The survey and the estimate are made on your machine, from
 your interviews. The estimate is always marked as an estimate: it is not
 survey answers. Sending the survey to real people is not in this version.
 
+New to a market? Say "Make me a glossary of this market." The assistant
+writes the words a newcomer meets first, each with what it means, also before
+your first interview. After that, every batch of interviews adds new words and
+quotes. Each word says whether the assistant wrote it or how many people said
+it. The map's Glossary view lists the words, and they are underlined in the
+map's text, with a short card when you point at one.
+
 When the interviews are not in English, the assistant asks once, when the
 study starts, whether to write the study in the interviews' language or in
 English. Everything you read follows your answer: the findings, the review
@@ -218,8 +225,8 @@ with them.
 
 - **It runs on your computer.** The plugin is two local Python scripts
   inside the skill. `kb_tool.py` (with `kb_map.py`, `kb_review.py`,
-  `kb_people.py`, `kb_migrate.py`, `kb_survey.py`, `kb_overview.py` and
-  `kb_themes.py`, next to it, which it loads for some of its commands) reads the files you point it to and writes
+  `kb_people.py`, `kb_migrate.py`, `kb_survey.py`, `kb_overview.py`,
+  `kb_themes.py` and `kb_glossary.py`, next to it, which it loads for some of its commands) reads the files you point it to and writes
   the files listed under [Files it writes](#files-it-writes); it makes no
   network calls. `pw_usage.py` keeps your answer about usage statistics
   and, only after a yes, sends the events. Both load `pw_base.py`, a small

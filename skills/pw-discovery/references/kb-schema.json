@@ -63,7 +63,7 @@
           "properties": {
             "limits": {
               "type": "object",
-              "description": "Maximum words per kind of statement: executor, job, step, outcome, feeling, rationale, solution, group.",
+              "description": "Maximum words per kind of statement: executor, job, step, outcome, feeling, rationale, solution, group, term, term_meaning (a glossary word and its meaning).",
               "additionalProperties": {
                 "type": "integer",
                 "minimum": 1
@@ -914,6 +914,29 @@
         }
       }
     },
+    "glossary": {
+      "type": "object",
+      "description": "The domain glossary: the words, abbreviations, roles, organizations and tools of the customers' field, each with its meaning and quotes. Written by `kb_tool.py glossary`.",
+      "properties": {
+        "started": {
+          "type": "string",
+          "description": "The date the glossary was begun."
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/glossary_term"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/glossary_removed"
+          },
+          "description": "Words taken out. Their IDs are never given out again."
+        }
+      }
+    },
     "overview": {
       "type": "object",
       "description": "The study told as a short story for someone new to the method, one entry per core job, with what to do next. Written by `kb_tool.py overview`. The map counts unmet needs and ranks themes itself.",
@@ -1266,6 +1289,107 @@
         "quote_count": {
           "type": "integer",
           "minimum": 0
+        }
+      }
+    },
+    "glossary_term": {
+      "type": "object",
+      "description": "One word of the glossary.",
+      "required": [
+        "id",
+        "term",
+        "kind",
+        "meaning",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^W[0-9]+$",
+          "description": "Study-wide, never reused."
+        },
+        "term": {
+          "type": "string",
+          "description": "The word as the customers say it, at most 6 words."
+        },
+        "kind": {
+          "type": "string",
+          "description": "One of jargon, abbreviation, role, organization, tool. The script checks it, so the message names every problem of the layer."
+        },
+        "meaning": {
+          "type": "string",
+          "description": "What it means, in at most 30 words."
+        },
+        "aka": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other ways people say it."
+        },
+        "differs": {
+          "type": "string",
+          "description": "How people use it differently from the usual meaning, at most 30 words."
+        },
+        "see_also": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^W[0-9]+$"
+          },
+          "description": "IDs of related words."
+        },
+        "solution": {
+          "$ref": "#/$defs/solution_id",
+          "description": "The solution this word names."
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "added": {
+          "type": "string"
+        },
+        "history": {
+          "$ref": "#/$defs/history"
+        },
+        "interviews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/interview_id"
+          }
+        },
+        "people": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Computed. How many people said it."
+        },
+        "quote_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Computed."
+        }
+      }
+    },
+    "glossary_removed": {
+      "type": "object",
+      "required": [
+        "id",
+        "term",
+        "date"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^W[0-9]+$"
+        },
+        "term": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
         }
       }
     },

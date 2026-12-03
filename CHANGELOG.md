@@ -4,6 +4,29 @@ Changes to the productweaver plugin, newest first. Versions follow semantic
 versioning. Releases after 0.8.0 group their changes under What's new, What's
 improved and What's fixed.
 
+## 0.21.0 — 2026-12-02
+
+### What's new
+
+- **A glossary of your customers' words.** Say "Make me a glossary of this
+  market": your assistant writes the words a newcomer meets first, about 20
+  to 40, each with what it means: words of the trade, short forms, roles,
+  kinds of organizations and tools. It works before your first interview
+  too. After that, every batch of interviews adds new words and quotes. Each
+  word says if your assistant wrote it ("not heard yet") or how many people
+  said it ("Heard from 3 of 6 people"). Tell your assistant to change or
+  drop a word. The map has a new Glossary view, and its words are
+  underlined in the map's text, with a short card when you point at one.
+- **`pw-start` names the glossary to people new to a market.** When you
+  have no interviews yet, it now says in one line that `pw-discovery` can
+  write the glossary before your first call.
+
+### What's improved
+
+- **The value theme card is easier to scan.** In the map's Value themes
+  view, each theme card now has three labeled parts, each with a count:
+  measures of success, what people use today, and in their words.
+
 ## 0.20.0 — 2026-11-30
 
 ### What's new

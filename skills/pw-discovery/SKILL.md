@@ -7,11 +7,11 @@ description: Turn raw customer interview transcripts into Outcome-Driven Innovat
 
 *A free skill from [Product Weaver](https://productweaver.com).*
 
-A study is one knowledge base (KB) that grows with every batch of interviews. Each run reads new transcripts, extracts ODI knowledge with verbatim evidence, and gives it to the tool, which folds it into the KB. The tool checks every quote against its transcript and refuses the whole batch if one does not match. That makes the KB safe to build on over many runs: nothing in it is paraphrased evidence or a duplicate.
+A study is one knowledge base (KB) that grows with every batch of interviews. Each run reads new transcripts, extracts ODI knowledge with verbatim evidence, and gives it to the tool, which folds it into the KB. The tool checks every quote against its transcript and refuses the whole batch if one does not match. So the KB is safe to build on over many runs: no paraphrased evidence, no duplicates.
 
 ## Method, contract and binding
 
-This file is the **method**: what to read, what to extract, what to propose and what to tell the user. It gives no command and no file path. `references/files-and-commands.md` is the **binding**. It gives them: how each step below is done with the tool this version ships, where the study's files are, what the tool checks and what each host needs. **Read it once per session, before your first command.** What comes after its heading "Work done on request" matters only when the user asks for that work. Its parts carry the numbers of the steps below, so "part 5" in this file means its part 5.
+This file is the **method**: what to read, what to extract, what to propose and what to tell the user. It gives no command and no file path. `references/files-and-commands.md` is the **binding**. It says how each step below is done with the tool this version ships, where the study's files are, what the tool checks and what each host needs. **Read it once per session, before your first command.** What comes after its heading "Work done on request" matters only when the user asks for that work. Its parts carry the numbers of the steps below, so "part 5" in this file means its part 5.
 
 Two words are used all through. **The context** is what the tool tells you about the study as it is now (step 2); the rules files write it `context`. **A batch** is what you extracted from the new transcripts, given to the tool in one go (step 5).
 
@@ -32,7 +32,7 @@ If the tool cannot run at all, stop: tell the user what is missing, extract noth
 - **Proposes, never applies:** anything that changes the shared structure. That covers a new core job, a new job step, a reworded step, outcome or core job, a merge of two outcomes, a moved outcome or step, a changed link of an earlier interview, a new segment, two solutions that are one, a solution in the wrong group, or a renamed solution or group. These go to `proposed_changes` with status `pending`. The user decides, then the tool applies it.
 - **Flags, never rewrites:** derived layers (`survey`, `simulation`, `value_themes`, `overview`, `use_cases`). The tool marks them out of date, with a reason. They are rebuilt on request, not on every run. See "When asked for value themes", "Write the overview" and "When asked for a survey or another derived layer".
 
-The exception is a brand-new KB with no core job yet. Then the run proposes the core job or jobs and their job maps as a `bootstrap`, marked `status: proposed`, so the user can review them. The tool also files one `confirm_core_job` decision per core job, saying how many people back it. Approving it marks the job approved.
+The exception is a brand-new KB with no core job yet. Then the run proposes the core jobs and their job maps as a `bootstrap`, marked `status: proposed`, so the user can review them. The tool also files one `confirm_core_job` decision per core job, saying how many people back it. Approving it marks the job approved.
 
 ## One core job or several
 
@@ -42,15 +42,15 @@ Every interview's own core functional job links to the core job it rolls up to (
 
 ## Study language
 
-Some users read English with difficulty. A study is written in one language, chosen when it starts and kept with the study. It covers everything the user reads: every statement you write, the review sheet, and the map's own text, such as its buttons, headings and help. Quotes always stay in the words people used. Your replies in the chat stay in the language the user writes to you in.
+Some users read English with difficulty. A study is written in one language, chosen when it starts and kept with the study. It covers everything the user reads: your statements, the review sheet and the map's own text, such as its buttons and help. Quotes always stay in the words people used. Your replies in the chat stay in the language the user writes to you in.
 
 **When to ask.** Only when a study starts. If every new transcript is in English, do not ask: the study is in English. A study with no language recorded is in English. Never ask again: the context gives the language, and later batches follow it.
 
 **A study that is not in English.** When the new study's transcripts are not all in English, read `references/study-language.md` before you ask or extract. It says how to ask for the language, and how to write the map's and the review sheet's own text in it. Read it too when the context holds a `LABELS:` line: the study lacks text for some labels, usually because an update of the skill added them, and they show in English until you add them.
 
-Write every statement in the study's language. `references/pw-rules.md`, "Writing in another language", has the rules. In a study that is not in English, the tool allows about a fifth more words, does not check the English openings "Minimize…" and "Help me…", and counts letters in Chinese, Japanese and Thai.
+Write every statement in the study's language. `references/pw-rules.md`, "Writing in another language", has the rules. In such a study, the tool allows about a fifth more words, skips the English openings "Minimize…" and "Help me…", and counts letters in Chinese, Japanese and Thai.
 
-A study's language cannot change once it has interviews, because its statements are written in it. If the user asks, say so: translating a study is not supported.
+A study's language cannot change once it has interviews. If the user asks, say so: translating a study is not supported.
 
 ## Workflow
 
@@ -84,9 +84,9 @@ Ask the tool for the context. At the start of a batch, tell it how many transcri
 
 ### 3. Read each new transcript in full, then extract
 
-Read the whole transcript before writing anything. In a batch of 4 or more, when half the transcripts are read, say one short line, such as "4 of 8 read." The open map cannot show it: it moves on only when the batch is in. The rules for each statement are in `references/pw-rules.md`; read that file once per session, starting with "Write for the reviewer first" and "Plain language for a second-language reader". Founders, product managers, domain experts and architects will review these statements, so each one should be short, plain and land on the first read. The tool refuses statements that are too long or carry asides. In short:
+Read the whole transcript before writing anything. In a batch of 4 or more, when half the transcripts are read, say one short line, such as "4 of 8 read." The open map cannot show it: it moves on only when the batch is in. The rules for each statement are in `references/pw-rules.md`; read that file once per session, starting with "Write for the reviewer first" and "Plain language for a second-language reader". Founders, product managers, domain experts and architects will review these statements, so make each one short, plain and clear on the first read. The tool refuses statements that are too long or carry asides. In short:
 
-- **Per interview:** the job executor (who they are, in this market), their core functional job (verb + object + context, no solution, no success words), related jobs, emotional jobs ("feel…", "avoid feeling…") and social jobs ("be seen as…"). Each needs 1 to 3 supporting quotes. If there is no evidence for a job type, use an empty list. Do not infer. A related job that people share, or that holds a need, becomes a job of the study: `references/pw-rules.md`, "Related jobs people share".
+- **Per interview:** the job executor (who they are, in this market), their core functional job (verb + object + context, no solution, no success words), related jobs, emotional jobs ("feel…", "avoid feeling…") and social jobs ("be seen as…"). Each needs 1 to 3 supporting quotes. With no evidence for a job type, use an empty list: do not infer. A related job that people share, or that holds a need, becomes a job of the study: `references/pw-rules.md`, "Related jobs people share".
 - **Which core job:** ask "why?" of the person's own core job until it meets one of the study's core jobs. Link it there with `job`. Link a related job too when it is another core job of the study. If none fits, leave `job` out and raise a `new_core_job` proposal that lists the interview, or, when the person carries out none of the study's jobs, say why in `unlinked_reason` on their `core_functional_job`. For example, a supplier's sales rep stocks no kitchen. Their quotes still count as evidence for the steps they do perform.
 - **First batch:** decide the core jobs from all the interviews before you link anyone. Write each person's own core job, group the ones that meet, raise each group's job to what its whole group is trying to get done (`references/pw-rules.md`, "Core jobs and job maps"), then settle each person left over, as in "The odd one out". Bootstrap every core job you found, each with its own steps. Letter them by how many people have the job as their main job, the most first: that one is `A`. On a tie, the job whose first interview comes first. Number each job's steps in stage order.
 - **Against the shared structure:** a passage about *doing* a step goes to `step_evidence`, under the core job it serves. A passage about how they judge success or failure goes to `outcome_evidence` when an existing outcome covers it, and to `new_outcomes` only when none does. Prefer existing outcomes: compare by the object of control, not the wording. A near-duplicate outcome splits the evidence and weakens both.
@@ -95,9 +95,9 @@ Read the whole transcript before writing anything. In a batch of 4 or more, when
 
 ### 4. Quote exactly
 
-Copy quotes character for character from the transcript. Trim to the shortest span that carries the point, but never stitch two spans together or tidy the grammar. The comparison ignores differences in whitespace, curly versus straight quotes, dashes, ellipses and markdown markers, so you do not need to reproduce those. Text pulled from a PDF often carries hyphens where lines were broken ("trans- port"); the check does not undo that, so quote the text as the PDF gives it, or save a corrected text copy, as part 5 says for a PDF, and name that copy in the batch. Never edit the user's own transcripts. When a quote is refused, the message shows the closest span in the transcript, so the fix is usually one edit.
+Copy quotes character for character from the transcript. Trim to the shortest span that carries the point, but never stitch two spans together or tidy the grammar. The check evens out whitespace, curly or straight quotes, dashes and ellipses, and ignores markdown markers. Text pulled from a PDF often carries hyphens where lines were broken ("trans- port"); the check does not undo that, so quote the text as the PDF gives it, or save a corrected text copy and name it in the batch, as part 5 says. Never edit the user's own transcripts. When a quote is refused, the message shows the closest span, so the fix is usually one edit.
 
-When a quote names someone who was not interviewed, such as a colleague or a family member, pick a span without the name if one still carries the point. If none does, keep the name and say so in your report: the map and the review sheet show every quote.
+When a quote names someone not interviewed, such as a colleague, pick a span without the name if one still carries the point. If none does, keep the name and say so in your report: the map and the review sheet show every quote.
 
 Tag the source honestly:
 
@@ -107,7 +107,9 @@ Tag the source honestly:
 
 ### 5. Send the batch
 
-Write the batch as one file and give it to the tool, as `references/files-and-commands.md`, part 5, says. Say in it which assistant and model you are, when you started reading, which interviews you read (by ID or key, never by file name) and any note a later reader needs: every batch can then be traced to who extracted it and how. Keep the file: it is the audit trail of what each batch added.
+Write the batch as one file and give it to the tool, as `references/files-and-commands.md`, part 5, says. Say in it which assistant and model you are, when you started reading, which interviews you read (by ID or key, never by file name) and any note a later reader needs, so each batch can be traced to who extracted it and how. Keep the file as the audit trail.
+
+If the context lists a glossary, add new words and quotes as `references/glossary-rules.md` says.
 
 **Emails, chats and pasted text.** Never name an email or chat export in a batch: the tool would copy it as it is, with its addresses and headers. Text the user pastes or types in the chat, such as notes, needs a file too. Read `references/emails-and-chats.md`, save a cleaned text copy as it says, and name that copy. The tool refuses a copy that still holds an address or a header line (`contact_details`).
 
@@ -125,9 +127,9 @@ After a batch that added interviews or later conversations, write the overview, 
 
 After each write the tool rebuilds what people read, so reviewers never open a stale picture:
 
-- **The review sheet** is a plain sheet listing decisions waiting, what is new since the last batch, the job map by stage with how many people back each step, and the next interviews: where the study stands, the plan and every thin spot.
+- **The review sheet** is a plain sheet: decisions waiting, what is new since the last batch, the job map by stage with how many people back each step, and the next interviews, with every thin spot.
 - **The interview guide** is that plan as a guide to take into the calls: who to find, what to ask, what to listen for.
-- **The discovery map** is the interactive map, for people who do not know the method, and the one thing to open. Its views are Overview, Map, Solutions, Value themes, Survey and Next interviews; a view shows once the study has something for it.
+- **The discovery map** is the interactive map, for people who do not know the method, and the one thing to open. Its views are Overview, Map, Solutions, Value themes, Survey, Glossary and Next interviews; a view shows once the study has something for it.
 
 **Put the map in front of the user**, as `references/files-and-commands.md`, part 6, says for your host. After a first batch, have the tool open it for them, as part 6 says: do not ask first. Say what the tool said, and never say the map is open when the tool did not. Never report the study as saved when saving it into the user's folder failed.
 
@@ -140,7 +142,7 @@ The reader may be a founder or a domain expert, not an ODI specialist, so write 
 - new interviews: name, who they are and their core job, and which of the study's core jobs it links to, one line each, plus any skipped as already processed
 - later conversations, one line each: who, how (a call, notes, an email or a chat), and "Ruth changed: …" when you wrote `changed`
 - when the study has several core jobs, name each by its statement with the letter after it ("Staff the kitchen's shifts (B)"), never by the letter alone
-- what the new evidence strengthened: name the outcomes in words, with the ID after the text, never as a bare list of IDs. This holds for every mention, including a passing one in a closing remark: a reviewer cannot hold "1.1 and 5.1" in their head.
+- what the new evidence strengthened: name the outcomes in words, with the ID after the text, never as a bare list of IDs. This holds for every mention, even a passing one: a reviewer cannot hold "1.1 and 5.1" in their head.
 - new outcomes, each as its full statement
 - decisions waiting: ask them as a click, as "Ask the decisions as a click" says
 - current solutions, briefly: each new group in one line with its why and its most used solutions, then what people stopped using and why. Point to the Solutions view in the map for the full list
@@ -162,7 +164,7 @@ The reader may be a founder or a domain expert, not an ODI specialist, so write 
 
 ## When asked whether the study holds more than one job
 
-Load the context and read each person's own core job. Ask "why?" of each person's own core job, as in `references/pw-rules.md`, "One job or several". Group the people whose jobs meet. For a group that no core job fits, propose `new_core_job` with its steps and people. Then propose `move_step` for steps that belong to the new job and `relink_interview` for people linked to the wrong one. Tell the user how many people support each job before they decide. Splitting a job is a big change to the map, so propose; never edit the KB by hand for it.
+Load the context and ask "why?" of each person's own core job, as in `references/pw-rules.md`, "One job or several". Group the people whose jobs meet. For a group that no core job fits, propose `new_core_job` with its steps and people. Then propose `move_step` for steps that belong to the new job and `relink_interview` for people linked to the wrong one. Tell the user how many people support each job before they decide. Splitting a job is a big change, so propose; never edit the KB by hand for it.
 
 ## When asked about current solutions or the competition
 
@@ -170,7 +172,7 @@ Load the context and read the current solutions, or point the user to the Soluti
 
 ## Write the overview
 
-The discovery map opens on its Overview view: who the study is about, then the study as a short story in six steps, with a "What to do next" block on top. It is made for a person who does not know the method, often a founder starting discovery. The map counts what it can from the KB. The sentences are yours, and without them the view says "No written findings yet".
+The discovery map opens on its Overview view: who the study is about, then the study as a short story in six steps, with a "What to do next" block on top. It is made for a person new to the method, often a founder. The map counts what it can from the KB. The sentences are yours, and without them the view says "No written findings yet".
 
 Write the overview for each main core job that got new evidence, at the end of every run that added interviews or later conversations, right after the batch is in (and after the value themes, when you rebuild them). Also write it when the user asks, and when the context marks the overview out of date. Read `references/pw-rules.md`, "Overview", first: it holds the writing rules, with the first-read test and the "so what" test every sentence must pass. A worked example of the file is in `references/files-and-commands.md`, "Overview". Write it in the study's language.
 
@@ -179,7 +181,7 @@ Write the overview for each main core job that got new evidence, at the end of e
 3. Give it to the tool. A refused overview writes nothing: fix what it names and send it again. A warning does not block: that file's "Overview" part says what to do about each one.
 4. Report it as step 7 says, also when the overview is all the run wrote. Never call a count a score.
 
-The user changes the overview by telling you ("the bottom line is too strong", "we are ready to prototype"). Change the file and give it to the tool again; there is no proposal step.
+The user changes the overview by telling you ("we are ready to prototype"). Change the file and give it to the tool again; there is no proposal step.
 
 ## When asked for value themes
 
@@ -188,6 +190,10 @@ Value themes turn a long list of outcomes into a few needs a team can sort ideas
 A refused file writes nothing: fix what it refuses and send it again. The counts are a signal from interviews, not an opportunity score: say so, and never call them a score.
 
 The user changes themes by telling you ("merge these two", "rename that one"). Change the file and give it to the tool again; there is no proposal step. When new interviews arrive, the themes are marked out of date. Update them only when asked, and keep the labels and groupings the team already uses.
+
+## When asked for a glossary
+
+The domain glossary holds the words of the customers' field and what each means, for a newcomer. Build it only on request, also before any interview. Read `references/glossary-rules.md` first: it holds the method and what to report. The file to write is in `references/files-and-commands.md`, "Domain glossary". The user changes words by telling you; there is no proposal step.
 
 ## When asked for a survey or another derived layer
 

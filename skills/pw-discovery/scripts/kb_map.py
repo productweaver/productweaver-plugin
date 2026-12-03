@@ -25,7 +25,7 @@ kt: Any = None  # the kb_tool module, set by kb_tool's _sibling() when it loads 
 
 
 MAP_KEYS = ["meta", "core_jobs", "job_map", "desired_outcomes", "current_solutions", "interviews", "clusters",
-            "proposed_changes", "changelog"]
+            "proposed_changes", "changelog", "glossary"]
 MAP_START, MAP_END = "/* @kb-data:start */", "/* @kb-data:end */"
 LIVE_DIR, LIVE_FILE = ".map-live", "status.js"  # beside the map, hidden; its own .gitignore keeps it out of git
 LIVE_MARK = "/* @live:1 */"  # in the template: a map that reloads itself when a newer one is written

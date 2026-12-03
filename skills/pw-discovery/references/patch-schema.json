@@ -176,6 +176,111 @@
         "$ref": "#/$defs/proposal"
       }
     },
+    "glossary": {
+      "type": "object",
+      "description": "Words of the customers' field, for a study that has a glossary: `add` new words and `update` words already there (ID from `context`), with quotes from the new interviews of this patch or from the study. A removal is not allowed in a batch.",
+      "properties": {
+        "add": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "term": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "jargon",
+                  "abbreviation",
+                  "role",
+                  "organization",
+                  "tool"
+                ]
+              },
+              "meaning": {
+                "type": "string"
+              },
+              "aka": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "differs": {
+                "type": "string"
+              },
+              "see_also": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "solution": {
+                "type": "string"
+              },
+              "evidence": {
+                "$ref": "#/$defs/evidence_list"
+              }
+            },
+            "required": [
+              "term",
+              "kind",
+              "meaning"
+            ]
+          }
+        },
+        "update": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "term": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "jargon",
+                  "abbreviation",
+                  "role",
+                  "organization",
+                  "tool"
+                ]
+              },
+              "meaning": {
+                "type": "string"
+              },
+              "aka": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "differs": {
+                "type": "string"
+              },
+              "see_also": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "solution": {
+                "type": "string"
+              },
+              "evidence": {
+                "$ref": "#/$defs/evidence_list"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        }
+      }
+    },
     "provenance": {
       "$ref": "#/$defs/provenance"
     },

@@ -85,7 +85,7 @@ One per run-log line after the yes. Fields marked "optional" are present only wh
 
 | Field | Type or allowed values | Meaning |
 |---|---|---|
-| `command` | `init`, `labels`, `context`, `merge`, `apply`, `themes`, `overview`, `survey`, `review`, `map`, `validate`, `migrate`, `digest` or `passage` | The command that ran |
+| `command` | `init`, `labels`, `context`, `merge`, `apply`, `themes`, `overview`, `survey`, `review`, `map`, `validate`, `migrate`, `digest`, `passage` or `glossary` | The command that ran |
 | `exit_code` | int from 0 to 2 | 0 success, 1 refused or failed with a message, 2 crashed |
 | `written` | bool | Whether the run changed the KB file |
 | `duration_ms` | int from 0 to 86,400,000, rounded to the nearest 100 | How long the run took |

@@ -642,6 +642,16 @@ def _print_themes(data: Json, stale: bool) -> None:
             print(f"   {outcome['id']:>7}  {outcome['statement']}")
 
 
+def _print_glossary(data: Json | None) -> None:
+    if not data:
+        return
+    print(f"\nGLOSSARY ({kt.plural(len(data['terms']), 'word')})")
+    for t in data["terms"]:
+        n = t["people"]
+        print(f"  {t['id']} {t['term']} [{t['kind']}]" + (f" also: {', '.join(t['aka'])}" if t["aka"] else "")
+              + f" · {n} {'person' if n == 1 else 'people'}")
+
+
 def person_line(person: Json) -> str:
     links = person["job"] or "no core job" + (f" ({person['unlinked_reason']})" if person["unlinked_reason"] else "")
     also = sorted({r["job"] for r in person["related"] if r["job"] and r["job"] != person["job"]})
@@ -727,6 +737,7 @@ def print_context(kb: Json, data: Json) -> None:
             print("\n".join(lines))
     _print_solutions(data["current_solutions"])
     _print_themes(data["value_themes"], "value_themes" in data["stale"])
+    _print_glossary(data.get("glossary"))
     surveys = survey_context_lines(kb)
     if surveys:
         print("\n" + "\n".join(surveys))

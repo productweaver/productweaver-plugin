@@ -120,6 +120,22 @@ Each problem has a short stable code. Errors block the command; warnings do not.
 | `overview_method_word` | A sentence holds a word of the method that readers do not know, such as "core job" or "desired outcome" |
 | `overview_ref` | The plan in `next.learn` names an ID that is not a step, outcome or trait value of the core job, a trait names someone whose main goal is another core job, or a `follow_up` names someone who is not one of the core job's people |
 
+### Errors that refuse glossary changes
+
+`glossary` reports these, together with the `clarity_` errors above for a word, an `aka` or a meaning that is too long, and the evidence errors above for a quote. Nothing is written.
+
+| Code | Meaning |
+|---|---|
+| `glossary_file` | The file given to `glossary` is not an object with `add`, `update` and `remove` (each a list), holds another key, names the same ID twice in `remove` or in `update`, or a word is missing its term, kind or meaning or holds a field of the wrong shape. A batch's `glossary` part is refused the same way when it holds a key other than `add` and `update` |
+| `differs_unheard` | A word would get `differs` ("How they use it") with no quote: it has none, and the change sends none. Leave `differs` out until people say the word |
+| `term_unknown` | An `update` or a `remove` names an ID that is not a live word of the glossary |
+| `term_duplicate` | An added or renamed word, or one of its `aka`, is already a word of the glossary. Send an `update` with its ID |
+| `term_kind` | A word's kind is not one of jargon, abbreviation, role, organization, tool |
+| `see_also_unknown` | A `see_also` names an ID that is not a live word of the glossary. In an `add`, it may also name the exact `term` of another word added in the same file |
+| `solution_missing` | A word names a solution that is not in the KB, or was merged into another |
+| `glossary_remove` | A remove came from a place that may not remove words |
+| `glossary_missing` | A batch has a `glossary` part but the study has no glossary yet. Ask the user, then use the `glossary` command |
+
 ### Errors that refuse value themes
 
 `themes` reports these, together with the `clarity_` errors above for a label, a need or a `why` that is too long. Nothing is written.
@@ -185,6 +201,8 @@ Each problem has a short stable code. Errors block the command; warnings do not.
 | `transcripts_root_missing` | A `--transcripts` folder or file does not exist |
 | `segment_unknown` | A new interview names a segment the KB does not have |
 | `clarity_two_jobs` | A job or step statement may hold two jobs |
+| `term_repeated` | A batch's glossary `add` names a word the glossary already holds with the same fields and quotes, or an `update` changes nothing, as when the same batch runs again; ignored |
+| `term_meaning_unread` | An `update` gives a glossary word its first quote and does not send `meaning`. Send the meaning again, cut to what people said (`glossary-rules.md`), in the same update |
 | `method_without_need` | A person's own method sits on a step, and no outcome of that step quotes that person. Only for the people the patch brings in. Write the outcome behind the method (`pw-rules.md`, "The need behind it") in the patch, after its dry run, or else in a small second patch. Leave it when the person has no need there |
 | `related_unlinked` | A person the patch brings in is quoted on a related job and has no related job linked to it, so the job counts too few people. Give the person a related job in their own words with that job's letter. After a written merge, a `relink_interview` with `related_job` links a line the person already has |
 | `clarity_acronym` | A statement uses an abbreviation not on the study's list. Solution names are not checked, because product names keep their letters |

@@ -363,17 +363,6 @@ svg.mk-ic{width:14px;height:14px;display:inline-block;flex:none;cursor:inherit;v
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:16px;align-items:start}
 .tcard{background:var(--surface);border-radius:22px;padding:24px 26px;display:grid;gap:14px;min-width:0}
 .solin .tcard h3{margin:0;font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.01em;text-wrap:balance;scroll-margin-top:calc(var(--soltop) + 28px)}
-.tneed{margin:3px 0 0;font-family:var(--font-read);font-size:16px;line-height:1.45}
-.tsig{display:grid;gap:5px;font-size:13px}
-.tsig small{color:var(--muted);font-size:12px}
-.twhy{margin:0;font-size:13px;color:var(--muted)}
-.tcard .sect{margin:0}
-.tcard .oitem{width:100%;flex-wrap:wrap}
-.tcard .oitem > span:first-child{flex:1 1 10em;min-width:0}
-.oitem small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-.hlk{display:grid;gap:6px}
-.hlk + .hlk{margin-top:8px}
-.hlk .tag{justify-self:start;font-weight:600}
 /* Survey view (map-survey.js): an estimate is never drawn like answers: hollow dots with a dashed edge */
 .sv-strip{background:var(--surface);border-radius:14px;padding:14px 16px;display:grid;gap:6px;max-width:760px}
 .sv-strip p{margin:0;color:var(--muted);font-size:14px}
@@ -946,6 +935,7 @@ table.kit-calls{width:100%;border-collapse:collapse;font-size:inherit}
     <button type="button" role="tab" id="vSol" aria-selected="false" aria-controls="solview" tabindex="-1" data-t="map.view.sol"></button>
     <button type="button" role="tab" id="vThemes" aria-selected="false" aria-controls="themeview" tabindex="-1" hidden data-t="map.view.themes"></button>
     <button type="button" role="tab" id="vSurvey" aria-selected="false" aria-controls="svview" tabindex="-1" hidden data-t="map.view.survey"></button>
+    <button type="button" role="tab" id="vGloss" aria-selected="false" aria-controls="glossview" tabindex="-1" hidden data-t="map.view.gloss"></button>
     <button type="button" role="tab" id="vNext" aria-selected="false" aria-controls="nextview" tabindex="-1" hidden><span data-t="map.view.next"></span><span class="ap-dot" id="thinChip" data-tip="" hidden><span class="ap-sr" id="thinWords"></span></span></button>
   </div>
   <div class="actions">
@@ -979,6 +969,7 @@ table.kit-calls{width:100%;border-collapse:collapse;font-size:inherit}
     <div class="solview" id="overview" role="tabpanel" aria-labelledby="vOver" hidden></div>
     <div class="solview" id="solview" role="tabpanel" aria-labelledby="vSol" hidden></div>
     <div class="solview" id="themeview" role="tabpanel" aria-labelledby="vThemes" hidden></div>
+    <div class="solview" id="glossview" role="tabpanel" aria-labelledby="vGloss" hidden></div>
     <div class="solview" id="svview" role="tabpanel" aria-labelledby="vSurvey" hidden></div>
     <div class="solview" id="nextview" role="tabpanel" aria-labelledby="vNext" hidden></div>
     <div class="toolbar" id="toolbar">
@@ -1014,6 +1005,8 @@ table.kit-calls{width:100%;border-collapse:collapse;font-size:inherit}
 <script src="labels-en.js"></script>
 <script src="map-survey.js"></script>
 <script src="map-related.js"></script>
+<script src="map-themes.js"></script>
+<script src="map-glossary.js"></script>
 <script src="map-build.js"></script>
 <script>
 /* @kb-schema:4 */ /* @live:1 */ /* draws KBs of schema 4 and 3 (and 2, the same data in YAML), with one or more core jobs, and still reads schema 1 */
@@ -1305,7 +1298,7 @@ function build(raw){
     ivs, ivById, talks:ivs.reduce((a,i)=>a+i.ix.length,0), allSteps:steps, allOuts:outs, steps, outs, quotes,
     solList:sols, solById:Object.fromEntries(sols.map(s=>[s.id,s])), groups, groupById:Object.fromEntries(groups.map(g=>[g.id,g])),
     hasSols:sols.length>0, solAll:solScope(sols, groups, null), sols:null,
-    hasOver:jobs.length>0 && ivs.length>0, overStale:!!ovr.stale, over:null, hasNext:steps.length>0,
+    hasOver:jobs.length>0 && ivs.length>0, overStale:!!ovr.stale, over:null, hasNext:steps.length>0, hasGloss:((raw.glossary||{}).terms||[]).length>0,
     made:raw.generated && typeof raw.generated==="object" && raw.generated.at ? raw.generated : null,
     hasThemes:themes.length>0, themesStale:!!vt.stale, themeAll:themes, themes:themes, loose:[],
     proposals:(raw.proposed_changes||[]).filter(p=>p.status==="pending"),
@@ -1351,7 +1344,7 @@ function renderHeader(){
   document.getElementById("subtitle").innerHTML = esc(sentences(built, many() ? t("map.header.jobs", {n:M.jobs.length}) : ""))
     + (M.goalStatus==="proposed" ? esc(t("map.text.sentence_sep"))+`<button type="button" class="linkbtn" data-go-decide>${th("map.header.to_confirm")}</button>` : "");
   document.getElementById("title").title = document.getElementById("title").textContent;
-  document.getElementById("btnOpen").hidden = M.ivs.length>0 || M.jobs.length>0;
+  document.getElementById("btnOpen").hidden = M.ivs.length>0 || M.jobs.length>0 || M.hasGloss;
   // steps fewer than 3 people spoke about: an orange dot on Next interviews, like Mail's dot for something new
   const thin = M.steps.filter(s=>s.allPeople.length<3).length, dot = document.getElementById("thinChip");
   dot.hidden = !thin || !M.hasNext;
@@ -1511,7 +1504,7 @@ const WID = {root:260, stage:150, step:320, out:320, sol:250, cap:320};
 // where the title starts: after a step's number, a measure's target, a solution's icon
 const TX = {step:64, out:38, sol:44};
 let expanded = new Set(), selected=null, personHL=null, searchHL=null;
-let showSols = false, solHL = null, solMode = false, themeMode = false, overMode = false, nextMode = false, svMode = false; // solHL: {kind:"sol"|"group", id}
+let showSols = false, solHL = null, solMode = false, themeMode = false, overMode = false, nextMode = false, svMode = false, glMode = false; // solHL: {kind:"sol"|"group", id}
 const solOn = sol => !!solHL && (solHL.kind==="group" ? sol.group===solHL.id : sol.id===solHL.id);
 let view = {x:40,y:40,k:1};
 /* Lines of a box's text, about `chars` wide. A wide character (Chinese, Japanese, Korean, full-width forms) takes the
@@ -1832,32 +1825,34 @@ function pickGroup(id){
 }
 function syncSolControls(){
   const b=document.getElementById("bSols"); b.hidden=!M.hasSols; b.setAttribute("aria-pressed", String(showSols && M.hasSols));
-  document.getElementById("viewsw").hidden=!M.hasSols && !M.hasThemes && !M.hasOver && !M.hasNext && !M.hasSurvey;
+  document.getElementById("viewsw").hidden=!M.hasSols && !M.hasThemes && !M.hasOver && !M.hasNext && !M.hasSurvey && !M.hasGloss;
+  document.getElementById("vGloss").hidden=!M.hasGloss;
   document.getElementById("vSurvey").hidden=!M.hasSurvey;
   document.getElementById("vNext").hidden=!M.hasNext;
   document.getElementById("vOver").hidden=!M.hasOver;
   document.getElementById("vSol").hidden=!M.hasSols; document.getElementById("vThemes").hidden=!M.hasThemes;
 }
-const stageEl=document.getElementById("stage"), solview=document.getElementById("solview"), themeview=document.getElementById("themeview"), svview=document.getElementById("svview"), toolbar=document.getElementById("toolbar");
-const VIEWS = [["over","vOver"],["map","vMap"],["sol","vSol"],["themes","vThemes"],["survey","vSurvey"],["next","vNext"]];
-const viewNow = () => overMode ? "over" : nextMode ? "next" : svMode ? "survey" : solMode ? "sol" : themeMode ? "themes" : "map";
+const stageEl=document.getElementById("stage"), solview=document.getElementById("solview"), themeview=document.getElementById("themeview"), svview=document.getElementById("svview"), glossview=document.getElementById("glossview"), toolbar=document.getElementById("toolbar");
+const VIEWS = [["over","vOver"],["map","vMap"],["sol","vSol"],["themes","vThemes"],["survey","vSurvey"],["gloss","vGloss"],["next","vNext"]];
+const viewNow = () => overMode ? "over" : nextMode ? "next" : glMode ? "gloss" : svMode ? "survey" : solMode ? "sol" : themeMode ? "themes" : "map";
 /* The Solutions view is an overlay inside the stage, so the drawer still opens beside it and the map keeps its size underneath. */
 function setView(want, keepMap){
   // "over", "map", "sol" or "themes"; true and false are the older calls for the Solutions view and the map
   let v = want===true ? "sol" : (want || "map");
-  if((v==="sol" && !(M && M.hasSols)) || (v==="themes" && !(M && M.hasThemes)) || (v==="over" && !(M && M.hasOver)) || (v==="next" && !(M && M.hasNext)) || (v==="survey" && !(M && M.hasSurvey))) v = "map";
-  const panel = v==="sol" ? solview : v==="themes" ? themeview : v==="over" ? overview : v==="next" ? nextview : v==="survey" ? svview : null;
+  if((v==="sol" && !(M && M.hasSols)) || (v==="themes" && !(M && M.hasThemes)) || (v==="over" && !(M && M.hasOver)) || (v==="next" && !(M && M.hasNext)) || (v==="survey" && !(M && M.hasSurvey)) || (v==="gloss" && !(M && M.hasGloss))) v = "map";
+  const panel = v==="sol" ? solview : v==="themes" ? themeview : v==="over" ? overview : v==="next" ? nextview : v==="survey" ? svview : v==="gloss" ? glossview : null;
   if(v===viewNow() && (!panel || !panel.hidden)) return;
-  solMode = v==="sol"; themeMode = v==="themes"; overMode = v==="over"; nextMode = v==="next"; svMode = v==="survey"; hideTip();
+  solMode = v==="sol"; themeMode = v==="themes"; overMode = v==="over"; nextMode = v==="next"; svMode = v==="survey"; glMode = v==="gloss"; hideTip();
   const over = !!panel;
   stageEl.classList.toggle("solmode", over); document.querySelector("main").classList.toggle("wide", over);
-  solview.hidden = !solMode; themeview.hidden = !themeMode; overview.hidden = !overMode; nextview.hidden = !nextMode; svview.hidden = !svMode; svg.toggleAttribute("inert", over);
+  solview.hidden = !solMode; themeview.hidden = !themeMode; overview.hidden = !overMode; nextview.hidden = !nextMode; svview.hidden = !svMode; glossview.hidden = !glMode; svg.toggleAttribute("inert", over);
   VIEWS.forEach(([name,id])=>{ const b=document.getElementById(id); b.setAttribute("aria-selected", String(name===v)); b.tabIndex = name===v?0:-1; });
   if(solMode) renderSolView();
   if(themeMode) renderThemeView();
   if(overMode) renderOverView();
   if(nextMode) renderNxView();
   if(svMode) renderSvView();
+  if(glMode && window.pwGloss) pwGloss.render();
   if(panel){ panel.scrollTop=0; }
   else if(!keepMap) requestAnimationFrame(()=>{ if(Date.now()>LV.keep) fit(true); }); // not while a reload restores the place
   try{ history.replaceState(null, "", "#"+v); }catch(e){} // a reload after a rebuild keeps this view
@@ -1917,25 +1912,7 @@ const HL_KINDS = [["pain","map.theme.hl.pain"],["struggle","map.theme.hl.struggl
 /* a customer's words, with who said them and where they come from */
 const quoteHTML = q => { const iv=M.ivById[String(q.interview)], src=srcLabel(q.source);
   return `<blockquote class="${q.source==="interviewer_notes"?"para":""}">${esc(quoted(q.quote))}<span class="src"><button type="button" class="linkbtn" data-person="${esc(String(q.interview))}">${esc(iv?.name||q.name||t("map.common.person_fallback",{id:q.interview}))}</button>${src?` · ${esc(src)}`:""}${ixTag(q)}</span></blockquote>`; };
-function themeCard(tm){
-  const total = scopeTotal();
-  const outRow = o => { const also=o.themes.filter(x=>x!==tm);
-    return `<button class="oitem" type="button" data-go="${esc(o.id)}"><span>${esc(o.text)}${also.length?`<small>${esc(t("map.theme.also_in",{themes:joinList(also.map(x=>x.label))}))}</small>`:""}</span>${dots(o.people.length)}</button>`; };
-  const solRow = u => `<button class="oitem" type="button" data-sol="${esc(u.sol.id)}"><span>${esc(u.sol.name)}</span><span class="meta">${ktag(u.sol.kind)}<span>${esc(joinList([u.cur.length?t("map.theme.use_it",{n:u.cur.length}):t("map.common.no_one_now"), u.stop.length?t("map.common.stopped",{n:u.stop.length}):""].filter(Boolean)))}</span></span></button>`;
-  const said = HL_KINDS.map(([k,l])=>{ const hs=tm.hl.filter(h=>h.kind===k); return hs.length?`<div class="hlk"><span class="tag">${th(l)}</span>${hs.map(quoteHTML).join("")}</div>`:""; }).join("");
-  const signal = th("map.theme.signal",{quotes:th("map.count.quotes",{n:tm.quotes}), outcomes:th("map.count.outcomes",{n:tm.outs.length})});
-  return `<article class="tcard" aria-labelledby="th-${esc(tm.id)}">
-    <div><h3 id="th-${esc(tm.id)}">${esc(tm.label)}</h3>${tm.need?`<p class="tneed">${esc(tm.need)}</p>`:""}</div>
-    <div class="tsig">${meter(tm.people.length, total)}
-      <span>${signal}${tm.dropped.length?` · ${th("map.theme.dropped",{n:tm.dropped.length})}`:""}</span>
-      <small>${th("map.theme.counted")}</small></div>
-    ${tm.people.length===1?`<div class="flag">${th("map.theme.one_person")}</div>`:""}
-    ${tm.why?`<p class="twhy">${esc(tm.why)}</p>`:""}
-    <div><div class="sect">${th("map.theme.outs_title",{count:tm.outs.length})}</div><div class="olist">${tm.outs.map(outRow).join("")||`<p class="hint">${th("map.theme.outs_none")}</p>`}</div></div>
-    <div><div class="sect">${th("map.theme.using_title",{count:tm.using.length})}</div><div class="olist">${tm.using.map(solRow).join("")||`<p class="hint">${th("map.theme.using_none")}</p>`}</div></div>
-    ${said?`<div><div class="sect">${th("map.theme.words_title")}</div>${said}</div>`:""}
-  </article>`;
-}
+/* themeCard(tm), one card per theme, is in map-themes.js */
 function renderThemeView(){
   themeview.innerHTML = `<div class="solin">
     <h2>${many()?th("map.theme.title_job",{job:esc(jobName(M.job))}):th("map.theme.title")}</h2>
@@ -2663,7 +2640,7 @@ const lvList = v => Array.isArray(v) ? v : [];
 const lvTime = c => Date.parse(c && (c.ts || c.date)) || 0;
 const lvNewest = log => Math.max(0, ...lvList(log).map(lvTime));
 const lvFile = () => { try{ return decodeURIComponent(location.pathname.split("/").pop() || ""); }catch(_){ return ""; } };
-const lvPanel = () => ["overview","solview","themeview","svview","nextview"].map(id=>document.getElementById(id)).find(p=>!p.hidden) || null;
+const lvPanel = () => ["overview","solview","themeview","svview","glossview","nextview"].map(id=>document.getElementById(id)).find(p=>!p.hidden) || null;
 /* what is new: the people, measures of success, solutions and groups that merges added after the reader's baseline */
 function lvFresh(log, base){
   const f={iv:new Set(), out:new Set(), sol:new Set(), group:new Set()};
@@ -2951,7 +2928,7 @@ function load(raw, own){
   try{ M=build(raw); }catch(err){ Object.assign(UI, was); labelCache=wasCache; applyLabels(); throw err; }
   if(own) liveStop();
   chooseJob(null); expanded=new Set(); selected=null; personHL=null; searchHL=null; solHL=null; showSols=false; closeDrawer();
-  nextOpen=true; syncSolControls(); setView(M.hasOver?"over":"map", true); if(overMode) renderOverView();
+  nextOpen=true; syncSolControls(); setView(M.hasOver ? "over" : (!M.ivs.length && M.hasGloss) ? "gloss" : "map", true); if(overMode) renderOverView();
   renderHeader(); renderJobs(); renderPeople(); renderProgress(); updatePill();
   render(); requestAnimationFrame(()=>{ if(Date.now()>LV.keep) fit(true); });
 }

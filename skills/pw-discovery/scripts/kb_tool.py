@@ -24,6 +24,8 @@ Commands
                                                               --open also shows it in the default browser
   themes    <kb.json> <themes.json> [--dry-run] [--json]      check one core job's value themes and write them:
                                                               few needs that group the outcomes, for ideation
+  glossary  <kb.json> <glossary.json> [--dry-run] [--json]   add, update and remove the words of the customers'
+                                                              field, each with quotes checked word for word
   overview  <kb.json> <overview.json> [--dry-run] [--json]  check one core job's overview and write it: the
                                                               study as a short story, with what to do next
   overview  <kb.json> --skeleton JOB                          print what it needs and the file to fill in
@@ -72,7 +74,7 @@ try:  # optional: richer schema messages. jsonschema before 4.0 (3.2 on Ubuntu 2
 except ImportError:  # pragma: no cover - depends on the machine
     _LibraryValidator = None
 
-__version__ = "0.20.0"
+__version__ = "0.21.0"
 SCHEMA_VERSION = 3  # what a study is written as, and below which it needs `migrate`
 SCHEMA_NEWEST = 4  # the newest a command reads: written once a study holds or plans a later conversation
 
@@ -88,7 +90,7 @@ PROPOSAL_TYPES = ["new_step", "reword_step", "reword_outcome", "reword_core_job"
                   "move_step", "relink_interview", "merge_solutions", "move_solution", "reword_solution",
                   "reword_solution_group", "other"]
 PATCH_SECTIONS = ("interviews", "interactions", "bootstrap", "step_evidence", "outcome_evidence", "new_outcomes",
-                  "solution_groups", "new_solutions", "solution_evidence", "proposed_changes")
+                  "solution_groups", "new_solutions", "solution_evidence", "proposed_changes", "glossary")
 SOLUTION_KINDS = ["product", "everyday_tool", "people", "own_method"]
 SOLUTION_STATUS = ["current", "stopped"]
 PATCH_KEYS = (*PATCH_SECTIONS, "provenance", "generated_with")  # every top-level key a patch may carry
@@ -321,7 +323,7 @@ class Run:
         for key, value in sorted(vars(args).items()):
             if key in hidden or value in (None, False):
                 continue
-            paths = ("patch", "themes", "overview", "out", "template", "schema", "to", "add")
+            paths = ("patch", "themes", "overview", "out", "template", "schema", "to", "add", "glossary")
             public[key] = self.relative(value) if key in paths else value
         roots = getattr(args, "transcripts", None) or []
         if roots:  # a root that is a single file would name an interviewee; log folders only
@@ -1214,6 +1216,7 @@ def recount(kb: Json) -> None:
     _recount_jobs(kb)
     _recount_solutions(kb, names)
     _recount_themes(kb, names)
+    _recount_glossary(kb, names)
     _recount_overview(kb, names)
     kb["meta"]["interview_count"] = len(kb["interviews"])
     dates = sorted(str(record["date"]) for record in kb["interviews"] if record.get("date"))
@@ -1556,6 +1559,61 @@ def _theme_link_problems(tid: str, job: str, oid: str, outcomes: dict[str, Json]
     return []
 
 
+# ---------- domain glossary ----------
+# The words of the customers' field, one list for the study. Optional: a study with no glossary is left untouched.
+GLOSSARY_KINDS = ("jargon", "abbreviation", "role", "organization", "tool")
+
+
+def has_glossary(kb: Json) -> bool:
+    return isinstance(kb.get("glossary"), dict)
+
+
+def glossary_of(kb: Json) -> list[Json]:
+    layer = kb.get("glossary")
+    items = layer.get("terms") if isinstance(layer, dict) else None
+    return [t for t in items if isinstance(t, dict)] if isinstance(items, list) else []
+
+
+def glossary_ids(kb: Json) -> set[str]:
+    """The IDs of live terms and of removed ones: an ID is never given out twice."""
+    layer = kb.get("glossary")
+    removed = layer.get("removed") if isinstance(layer, dict) else None
+    gone = [r.get("id") for r in removed if isinstance(r, dict)] if isinstance(removed, list) else []
+    return {str(t.get("id")) for t in glossary_of(kb)} | {str(i) for i in gone}
+
+
+def _recount_glossary(kb: Json, names: dict[str, str]) -> None:
+    for entry in glossary_of(kb):
+        items = [e for e in entry.get("evidence") or [] if isinstance(e, dict)]
+        for item in items:
+            item["name"] = names.get(str(item.get("interview")), item.get("name", ""))
+        ids = sorted({str(item.get("interview")) for item in items})
+        entry["interviews"], entry["people"], entry["quote_count"] = ids, len(ids), len(items)
+
+
+def _glossary_problems(kb: Json) -> list[str]:
+    """Cross-references of the glossary layer that the schema cannot express."""
+    terms = glossary_of(kb)
+    problems = [f"glossary word id {dup} is used more than once"
+                for dup in _duplicates([str(t.get("id")) for t in terms])]
+    live, solutions, owners = {str(t.get("id")) for t in terms}, solutions_by_id(kb), {}
+    for entry in terms:
+        wid = str(entry.get("id"))
+        if entry.get("kind") not in GLOSSARY_KINDS:
+            problems.append(f"glossary word {wid}: kind '{entry.get('kind')}' is not one of "
+                            + ", ".join(GLOSSARY_KINDS))
+        problems += [f"glossary word {wid}: see_also {ref} is not a word of the glossary"
+                     for ref in entry.get("see_also") or [] if str(ref) not in live]
+        ref = entry.get("solution")
+        if ref and (str(ref) not in solutions or solutions[str(ref)].get("merged_into")):
+            problems.append(f"glossary word {wid}: solution {ref} is not a live solution")
+        for word in [entry.get("term"), *(entry.get("aka") or [])]:
+            owners.setdefault(str(word).casefold(), set()).add(wid)
+    problems += [f"glossary: the word '{word}' belongs to {', '.join(sorted(ids))}; a word can name only one"
+                 for word, ids in owners.items() if len(ids) > 1]
+    return problems
+
+
 # ---------- schema ----------
 _SCHEMA_ANNOTATIONS = {"$schema", "$id", "$comment", "title", "description", "examples", "default", "$defs"}
 _SCHEMA_KEYWORDS = {"$ref", "type", "enum", "required", "properties", "items", "pattern",
@@ -1757,7 +1815,7 @@ def structure_problems(kb: Json, schema_path: str | None = None) -> list[str]:
     iv_ids = [str(r["id"]) for r in kb["interviews"]]
     problems += [f"interview id {dup} is used more than once" for dup in _duplicates(iv_ids)]
     return problems + _link_problems(kb, jobs) + _solution_problems(kb, steps) + _theme_problems(kb, jobs, outcomes) \
-        + _overview_problems(kb, jobs)
+        + _glossary_problems(kb) + _overview_problems(kb, jobs)
 
 
 # ---------- clarity ----------
@@ -1776,7 +1834,7 @@ class Style:
         "executor": 16, "job": 10, "step": 10, "outcome": 16, "feeling": 12, "rationale": 30,
         "solution": 6, "group": 6, "theme": 6, "need": 25,
         "headline": 20, "finding": 50, "action": 20, "role": 4, "who": 25,
-        "plan_who": 15, "question": 25, "listen": 15})
+        "plan_who": 15, "question": 25, "listen": 15, "term": 6, "term_meaning": 30})
     banned: list[str] = field(default_factory=lambda: list(BANNED_NAMES))
     idioms: list[str] = field(default_factory=lambda: ["bread and butter", "in and out"])
     acronyms: list[str] = field(default_factory=lambda: ["OTR", "US", "UK", "EU"])
@@ -1813,6 +1871,8 @@ def style_of(kb: Json) -> Style:
             setattr(style, name, [str(x) for x in given[name]])
     if "need_start" in given:
         style.need_start = str(given["need_start"] or "")
+    style.acronyms += [str(t["term"]) for t in glossary_of(kb)
+                       if t.get("kind") == "abbreviation" and t.get("term") and str(t["term"]) not in style.acronyms]
     return style
 
 
@@ -2134,7 +2194,7 @@ def resolve_interviews(kb: Json, patch: Json, transcripts: Transcripts, report: 
             plan.copies.append(transcript.path)
     if patch.get("interactions"):
         _people().resolve_interactions(kb, patch, transcripts, plan, report)
-    _drop_skipped_evidence(patch, plan, report)
+    _drop_skipped_evidence(kb, patch, plan, report)
     return plan
 
 
@@ -2168,16 +2228,21 @@ def _keep_item(item: Json, skipped: dict[str, str]) -> bool:
     return not cited or left > 0
 
 
-def _drop_skipped_evidence(patch: Json, plan: MergePlan, report: Report) -> None:
+def _drop_skipped_evidence(kb: Json, patch: Json, plan: MergePlan, report: Report) -> None:
     for section in ("step_evidence", "outcome_evidence", "new_outcomes", "new_solutions", "solution_evidence",
                     "proposed_changes"):
         kept = [item for item in patch.get(section, []) if _keep_item(item, plan.skipped)]
         plan.dropped += len(patch.get(section, [])) - len(kept)
         if section in patch:
             patch[section] = kept
+    glossary = _sibling("kb_glossary") if isinstance(patch.get("glossary"), dict) else None
+    if glossary:
+        plan.dropped += glossary.drop_skipped(patch["glossary"], plan.skipped)
     if plan.dropped:
         report.warn(f"dropped {plan.dropped} patch item(s) whose evidence comes only from skipped interviews",
                     code="evidence_dropped")
+    if glossary and has_glossary(kb):  # a re-run: the words the earlier run added are there as they are
+        plan.dropped += glossary.drop_repeats(kb, patch["glossary"], plan.keymap, report)
 
 
 def groups_wanted(patch: Json) -> set[str]:
@@ -2700,6 +2765,8 @@ def check_patch(kb: Json, patch: Json, plan: MergePlan, transcripts: Transcripts
     check_new_solutions(patch, ctx)
     check_solution_evidence(patch, ctx)
     check_proposals(patch, ctx)
+    if "glossary" in patch:
+        _sibling("kb_glossary").check_patch_part(patch, ctx)
 
 
 # ---------- merge: write ----------
@@ -2841,6 +2908,10 @@ def _bootstrap_into(kb: Json, bootstrap: Json) -> str:
     return f"bootstrapped core job{'s' if len(jobs) > 1 else ''} {ids} and {len(kb['job_map']['steps'])} steps"
 
 
+def glossary_changes(patch: Json) -> bool:
+    return "glossary" in patch and _sibling("kb_glossary").has_changes(patch["glossary"])
+
+
 def apply_patch(kb: Json, patch: Json, plan: MergePlan, stamp: Json) -> Json | None:
     """Fold a checked patch into the KB. Returns the changelog entry, or None when nothing is new. `stamp`: patch
     name, ts, run_id and provenance."""
@@ -2848,7 +2919,7 @@ def apply_patch(kb: Json, patch: Json, plan: MergePlan, stamp: Json) -> Json | N
         _people().settle_refs(patch, plan)
     fresh = has_new_evidence(kb, patch, plan)
     anything = (plan.new_interviews or plan.interactions or plan.bootstrap or fresh or patch.get("new_outcomes")
-                or patch.get("new_solutions") or patch.get("proposed_changes"))
+                or patch.get("new_solutions") or patch.get("proposed_changes") or glossary_changes(patch))
     if not anything:
         return None
     log: list[str] = []
@@ -2875,6 +2946,8 @@ def apply_patch(kb: Json, patch: Json, plan: MergePlan, stamp: Json) -> Json | N
         new_outcome_ids.append(record["id"])
     sort_outcomes(kb)
     proposal_ids = []
+    words = (_sibling("kb_glossary").apply_ops(kb, patch["glossary"], lambda items: remap(items, plan.keymap))
+             if glossary_changes(patch) else None)
     filed = [confirmation(kb, str(job["id"]), "Set up from the first batch.") for job in kb["core_jobs"]
              if not job.get("related_to")] if plan.bootstrap else []
     solved = _apply_solutions(kb, patch, plan)
@@ -2886,6 +2959,8 @@ def apply_patch(kb: Json, patch: Json, plan: MergePlan, stamp: Json) -> Json | N
         log += [f"new solutions {', '.join(solved['new_solutions']) or 'none'}",
                 f"{solved['solution_quotes']} solution quotes"]
     log.append(f"proposals {', '.join(proposal_ids) or 'none'}")
+    if words:
+        log.append(f"glossary: {len(words['new_terms'])} new words, {words['term_quotes']} word quotes")
     recount(kb)
     if added_ids or new_outcome_ids or solved["new_solutions"] or later:
         mark_stale(kb, f"interviews {', '.join(added_ids) or '-'} and outcomes "
@@ -2898,6 +2973,8 @@ def apply_patch(kb: Json, patch: Json, plan: MergePlan, stamp: Json) -> Json | N
                    "outcome_quotes": outcome_quotes, "proposals": proposal_ids}
     if "current_solutions" in kb:
         entry.update(solved)
+    if words:
+        entry.update(new_terms=words["new_terms"], term_quotes=words["term_quotes"])
     if plan.bootstrap:
         entry["bootstrap"] = True
     kb["changelog"].append(entry)
@@ -2943,11 +3020,16 @@ def finish_write(args: argparse.Namespace, report: Report, result: Json, lines: 
     return 0 if result["ok"] else 1
 
 
+def result_job(result: Json) -> Json:
+    """The core job a layer belongs to, when it has one (the glossary is the study's, not a core job's)."""
+    return {"job": result["job"]} if "job" in result else {}
+
+
 def write_layer(args: argparse.Namespace, report: Report, result: Json, lines: list[str], candidate: Json, *,
                 layer: str, summary: str, what: str, checked: str, **fields: Any) -> int:
     """How `themes`, `overview` and `survey` end: the changelog entry, the structure check, then the dry run's line
     or the write."""
-    candidate["changelog"].append(changelog_entry(args.run, "rebuild", layer=layer, job=result["job"], **fields,
+    candidate["changelog"].append(changelog_entry(args.run, "rebuild", layer=layer, **result_job(result), **fields,
                                                   summary=summary))
     check_structure(candidate, what)
     if args.dry_run:
@@ -3356,6 +3438,10 @@ def cmd_overview(args: argparse.Namespace) -> int:
     return _sibling("kb_overview").cmd_overview(args)
 
 
+def cmd_glossary(args: argparse.Namespace) -> int:
+    return _sibling("kb_glossary").cmd_glossary(args)
+
+
 def overviews_of(kb: Json, job: str | None = None) -> list[Json]:
     layer = kb.get("overview")
     items = layer.get("jobs") if isinstance(layer, dict) else None
@@ -3464,11 +3550,22 @@ def context_data(kb: Json) -> Json:
                                    "proposal": p.get("proposal", "")}
                                   for p in kb["proposed_changes"] if p.get("status") == "pending"],
             "current_solutions": solutions_data(kb), "value_themes": themes_data(kb),
+            "glossary": glossary_data(kb),
             "overview": [{"job": str(o["job"]), "bottom_line": o.get("bottom_line", ""),
                           "executor": _executor_label(o), "written": o.get("written", "")}
                          for o in overviews_of(kb)],
             "stale": stale_layers(kb), "schema_version": kb["meta"].get("schema_version"),
             "tool_version": __version__}
+
+
+def glossary_data(kb: Json) -> Json | None:
+    """The live words, sorted, for `context`: what a batch checks before it adds a word. None without a glossary."""
+    if not has_glossary(kb):
+        return None
+    terms = [{"id": str(t.get("id")), "term": t.get("term", ""), "kind": t.get("kind", ""),
+              "aka": [a for a in t.get("aka") or [] if isinstance(a, str)], "people": t.get("people", 0)}
+             for t in glossary_of(kb)]
+    return {"started": kb["glossary"].get("started", ""), "terms": sorted(terms, key=lambda t: t["term"].casefold())}
 
 
 def solutions_data(kb: Json) -> Json:
@@ -3725,7 +3822,7 @@ def cmd_labels(args: argparse.Namespace) -> int:
 # ---------- map ----------
 MAP_SCHEMA = f"/* @kb-schema:{SCHEMA_NEWEST} */"  # the template can draw a KB of this schema version
 # English labels ship beside the template (size limit); `map` inlines them so each map works offline.
-MAP_ASSETS = (LABELS_FILE, "map-survey.js", "map-related.js", "map-build.js")
+MAP_ASSETS = (LABELS_FILE, "map-survey.js", "map-related.js", "map-themes.js", "map-glossary.js", "map-build.js")
 
 
 def cmd_map(args: argparse.Namespace) -> int:
@@ -3860,6 +3957,12 @@ def _check_theme_quotes(kb: Json, checker: QuoteChecker, report: Report) -> None
             checker.check(theme["highlights"], f"value theme {theme['id']}", report)
 
 
+def _check_glossary_quotes(kb: Json, checker: QuoteChecker, report: Report) -> None:
+    for entry in glossary_of(kb):
+        if entry.get("evidence"):  # a word may have no quote yet
+            checker.check(entry["evidence"], f"glossary word {entry.get('id')} '{entry.get('term')}'", report)
+
+
 def check_stored_quotes(kb: Json, transcripts: Transcripts, report: Report) -> dict[str, str]:
     """Re-check every quote in the KB against its transcript. Returns the transcripts whose content changed."""
     texts, drifted = _transcript_texts(kb, transcripts, report)
@@ -3876,6 +3979,7 @@ def check_stored_quotes(kb: Json, transcripts: Transcripts, report: Report) -> d
     _check_shared_quotes(kb, checker, report)
     _check_solution_quotes(kb, checker, report)
     _check_theme_quotes(kb, checker, report)
+    _check_glossary_quotes(kb, checker, report)
     return drifted
 
 
@@ -3996,6 +4100,13 @@ def passage_args(sp: argparse.ArgumentParser) -> None:
 
 
 # ---------- cli ----------
+def glossary_args(sp: argparse.ArgumentParser, publishes: Callable[[argparse.ArgumentParser], None]) -> None:
+    sp.add_argument("glossary", help="a JSON file with `add`, `update` and `remove`, each a list")
+    sp.add_argument("--dry-run", action="store_true", help="run every check, write nothing")
+    sp.add_argument("--json", action="store_true", help="print the result as one JSON object")
+    publishes(sp)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", action="version", version=f"kb_tool {__version__} (KB schema {SCHEMA_NEWEST})")
@@ -4047,6 +4158,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--dry-run", action="store_true", help="run every check, write nothing")
     sp.add_argument("--json", action="store_true", help="print the result as one JSON object")
     publishes(sp)
+    glossary_args(command("glossary", cmd_glossary, "add, update and remove the words of the customers' field"),
+                  publishes)
     sp = command("overview", cmd_overview, "check one core job's overview and write it, or print the file to fill in")
     sp.add_argument("overview", nargs="?", help="a JSON file with `job` and the overview of that core job")
     sp.add_argument("--skeleton", metavar="JOB", help="print what core job JOB's overview needs and the file to fill "
