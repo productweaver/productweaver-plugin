@@ -84,13 +84,13 @@ Then write the estimate into the study. A refused file writes nothing: fix the c
 At most 5 lines. Take every number, ID and name from the lines the tool printed when it stored the estimate: `estimate:`, `most unmet:` and `weakest:`. Never work out a figure yourself. Write each ID as the need's words from your survey file, with the ID after them, and each person by their name alone.
 
 > For 54% of the ratings there is evidence in your interviews: 44% from the person's own words on the need, 10% from what they do at that step. For the rest, your interviews say nothing, so I left them empty.
-> The 3 needs that look most unmet: take less time to find which supplier has an item in stock (C.2.1), lower the risk of running out of an item on a treatment day (C.6.2), have fewer orders placed twice by two people (C.5.3).
+> The 3 needs that look most unmet: take less time to find which supplier has an item in stock (C.2.1, opportunity 17.5 of 20), lower the risk of running out of an item on a treatment day (C.6.2, 16.3), have fewer orders placed twice by two people (C.5.3, 15.0).
 > The estimate is weakest for Hanna and Luis: under half of their ratings have evidence.
 > This is an estimate, not survey answers. Open your discovery map, on "Survey".
 > Next: sketch a rough prototype that finds which supplier has an item in stock (C.2.1), and show it to 2 or 3 of these people: it is an estimate, so their reactions check it.
 
 - Give the coverage first, in two parts: from the person's words, and from context. When one part is 0%, give only the other: "For 36% of the ratings there is evidence in your interviews, all from the person's own words on the need."
-- Name the needs `most unmet:` lists, at most 3. When it says "none yet", say that no need is ranked yet, because a need needs ratings from 2 or more people.
+- Name the needs `most unmet:` lists, at most 3, each with the opportunity the line gives. The opportunity is how much a need matters plus how much more it matters than it is served today, from 0 to 20. Never work it out yourself. When it says "none yet", say that no need is ranked yet, because a need needs ratings from 2 or more people.
 - Leave the `one person only:` line to the Survey view.
 - The prototype step is the "Next:" line only when no earlier step of SKILL.md's step 7 applies: a goal still to confirm, or changes waiting to be decided, come first.
 - When `weakest:` says "none", leave that line out. When the `estimate:` line shows under 50%, write "The estimate is thin overall, and thinnest for Hanna and Luis.", with the people `weakest:` names.
@@ -108,7 +108,7 @@ The user reads these words, never the method's:
 | simulation, virtual survey | "the estimate", "estimated from your interviews" |
 | the estimate's values | "ratings", never "answers" |
 
-Never write "segment", "opportunity score", "importance score", "score", "ODI" or "simulation" to the user. Percentages are allowed in this report and in the Survey view. They stay out of the overview, which refuses them.
+Never write "segment", "opportunity score", "importance score", "score", "ODI" or "simulation" to the user. Write "opportunity", with "of 20" the first time, only in this report and the Survey view. Percentages are allowed in this report and in the Survey view. They stay out of the overview, which refuses them.
 
 ## 7. Out of date
 

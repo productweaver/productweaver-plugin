@@ -395,9 +395,6 @@ svg.mk-ic{width:14px;height:14px;display:inline-block;flex:none;cursor:inherit;v
 .sv-table thead th:nth-child(1){width:44%}
 .sv-table thead th:nth-child(2){width:20%}
 .sv-table td:nth-child(n+3){font-variant-numeric:tabular-nums}
-.solin > .sv-unmet{max-width:760px;list-style:none;margin:0;padding:0}
-.sv-line{width:100%;padding:11px 14px;font-size:14px}
-.sv-line small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
 .sv-need{font-family:var(--font-read);font-size:16px;line-height:1.4}
 .sv-tag{font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:11px;background:transparent;border:1.5px dashed var(--edge);margin-right:4px;vertical-align:2px}
 .sv-thin{color:var(--amber-ink)}
@@ -406,6 +403,8 @@ svg.mk-ic{width:14px;height:14px;display:inline-block;flex:none;cursor:inherit;v
 .sv-table caption{text-align:left;padding:10px 14px 2px;font-weight:600;font-size:13px}
 .sv-table small{display:block;color:var(--muted);font-size:12px}
 .sv-how{margin:0}
+.sv-opp{font-variant-numeric:tabular-nums;font-weight:600}
+.sv-obox .hint{margin:4px 0 0}
 .sv-qs h4{margin:16px 0 4px;font-size:14px;font-weight:600}
 .sv-qs ol{margin:0;padding-left:20px;display:grid;gap:6px}
 .sv-qs small,.sv-ask + small{display:block;color:var(--muted);font-size:13px}
@@ -2258,7 +2257,7 @@ function openDetails(n){
   if(n.type==="sol"){ openSolution(n.ref.sol.id); return; }
   const o=n.ref, step=M.allSteps.find(s=>s.key===o.step);
   setDrawer(t("map.node.out_kind"),o.plain,`
-    ${meter(o.people.length)}
+    ${meter(o.people.length)}${window.renderSvView?renderSvView.box(o.oid):""}
     <div class="explain">${th("map.drawer.out.explain",{step:`<b>${esc(step?.text||t("map.drawer.out.this_step"))}</b>`})}</div>
     ${o.people.length===1?`<div class="flag">${th("map.drawer.out.one")}</div>`:""}
     <div><div class="sect">${th("map.drawer.out.words",{quotes:th("map.count.quotes",{n:o.ev.length})})}</div>${quotesHTML(o.ev)}</div>

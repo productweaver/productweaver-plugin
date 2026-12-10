@@ -4,6 +4,35 @@ Changes to the productweaver plugin, newest first. Versions follow semantic
 versioning. Releases after 0.8.0 group their changes under What's new, What's
 improved and What's fixed.
 
+## 0.22.0 — 2026-12-10
+
+### What's new
+
+- **Each rated need shows its opportunity.** Once the answers are estimated,
+  every need with ratings gets an opportunity from 0 to 20: how much it
+  matters, plus how much more it matters than it is served today. The map
+  shows it in the Survey view (the chart's tooltips, a new table column, and
+  the list of what looks unmet), in the details of an outcome, and in the
+  Value themes view. After an estimate, the assistant gives it for each of
+  the needs that look most unmet.
+- **"What looks unmet" is easier to scan.** Each need now starts with its
+  opportunity as a large number, with a small bar and a small "Estimate"
+  label beside it, and the list puts the highest opportunity first.
+- **The details of a need in the Survey view are easier to read.** A card
+  at the top shows its opportunity, how much it matters and how well it is
+  served, each with a small bar. Below, each person's name and ratings sit
+  on one line, then their words, then a short note on why the assistant
+  rated it so. Repeated labels are gone.
+
+### What's improved
+
+- **The value theme cards are shorter.** In the map's Value themes view, the
+  three parts of each card (measures of success, what people use today, and
+  in their words) are now closed until you click one. Each part still shows
+  its name and its count, and "In their words" now shows how many quotes it
+  has. A part you open stays open when the map updates, and printing the map
+  opens every part.
+
 ## 0.21.1 — 2026-12-02
 
 ### What's fixed

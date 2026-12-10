@@ -612,7 +612,8 @@ def _figure_lines(figures: Json) -> list[str]:
     """The estimate's lines after its coverage: IDs, counts and names only, never a quote or a why."""
     unmet = figures.get("unmet") or []
     weakest = figures.get("weakest") or []
-    return [f"most unmet: {', '.join(unmet[:3])}" if unmet else
+    opp = {str(n.get("outcome")): n.get("figure") for n in figures.get("needs") or []}
+    return [f"most unmet: {', '.join(f'{ref} (opportunity {opp.get(ref)} of 20)' for ref in unmet[:3])}" if unmet else
             f"most unmet: none yet (a need is ranked when {MIN_PEOPLE} or more people have a rating on it)",
             f"one person only: {kt.plural(figures.get('single', 0), 'need')}",
             "weakest: " + (", ".join(f"{p['interview']} {p['name']} ({p['share']}%)" for p in weakest) if weakest
@@ -623,7 +624,8 @@ def _figure_lines(figures: Json) -> list[str]:
 # Computed when read, never stored. Up to SHARE_ABOVE people with ratings, each rating's average goes on a 0-to-10
 # scale, (average - 1) x 2.5; above it (the owner's call, 2026-11-19), the share of people who rate 4 or 5, x 10,
 # as in classic ODI. One method for every need of a set, so the needs stay comparable. A need's figure is its
-# importance plus the gap between importance and satisfaction when that gap is positive. Exact fractions all the
+# importance plus the gap between importance and satisfaction when that gap is positive: its opportunity, 0 to 20,
+# which the map shows wherever the need appears. Exact fractions all the
 # way, rounded to 1 decimal only at the end.
 MIN_PEOPLE = 2  # a need is ranked only with ratings from at least this many people
 SHARE_ABOVE = 30  # more people than this with ratings: top-two-box shares instead of averages
@@ -698,7 +700,7 @@ def results(kb: Json, job: str) -> Json | None:
             themes.setdefault(ref, str(theme["id"]))
     method = "share" if len({c["interview"] for c in cells}) > SHARE_ABOVE else "average"
     rows = [_need_result(n, [c for c in cells if c["outcome"] == n["outcome"]], themes, method) for n in needs]
-    unmet = sorted((r for r in rows if r["ranked"] and r["zone"] == "unmet"), key=lambda r: (-r["n"], -r["figure"]))
+    unmet = sorted((r for r in rows if r["ranked"] and r["zone"] == "unmet"), key=lambda r: (-r["figure"], -r["n"]))
     said = sum(1 for c in cells if c.get("basis") == "said")
     return {"job": job, "version": estimate.get("version"), "people": len(people), "method": method,
             "possible": len(people) * len(needs),

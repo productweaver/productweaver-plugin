@@ -4,11 +4,19 @@
    - Measures of success: drawn like the map's measure boxes (pale blue, target icon), with the people dots.
    - Used today: drawn like the map's solution pills, each led by its kind's coloured disc and glyph.
    - In their words: the quotes, grouped as Pain, Struggle and Desire.
+   The three zones are folded by default (<details>): the heading, its icon and its count stay in view. The card
+   keeps the zones the reader opened across a re-render (a live update redraws the view), and opens all to print.
    It uses M, t, th, esc, dots, meter, joinList, scopeTotal, KINDS, kindOf, quoteHTML and HL_KINDS from the template at call
-   time, and defines one global, themeCard. Every word is a map.theme.*, map.count.* or map.common.* label; the
+   time, and defines two globals, themeCard and vtOpen. Every word is a map.theme.*, map.count.* or map.common.* label; the
    study's own text is always escaped. */
+var vtOpen = new Set();  // "<theme id>:<zone>" for each folded zone the reader opened
 function themeCard(tm) {
   if (!document.getElementById("vt-style")) {
+    // <details> does not bubble its toggle event, so listen in the capture phase
+    document.addEventListener("toggle", e => { const d = e.target, k = d.dataset && d.dataset.vt;
+      if (k) d.open ? vtOpen.add(k) : vtOpen.delete(k); }, true);
+    addEventListener("beforeprint", () => document.querySelectorAll("details[data-vt]").forEach(d => { d.dataset.vtWas = d.open ? "1" : ""; d.open = true; }));
+    addEventListener("afterprint", () => document.querySelectorAll("details[data-vt]").forEach(d => { d.open = d.dataset.vtWas === "1"; }));
     const el = document.createElement("style"); el.id = "vt-style";
     el.textContent = `.tcard.vt{gap:0;padding:24px 26px 26px}
 .vt-head{display:grid;gap:12px;padding-bottom:18px}
@@ -21,6 +29,13 @@ function themeCard(tm) {
 .vt-h{display:flex;align-items:center;gap:8px;margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
 .vt-h svg{width:18px;height:18px;flex:none}
 .vt-h .vt-n{margin-left:auto;font-size:12px;font-weight:600;letter-spacing:0;color:var(--muted);background:var(--fill);border-radius:999px;padding:1px 9px;font-variant-numeric:tabular-nums}
+details.vt-zone > summary{list-style:none;cursor:pointer;border-radius:8px;margin:-4px -6px;padding:4px 6px}
+details.vt-zone > summary::-webkit-details-marker{display:none}
+details.vt-zone > summary:hover{background:var(--fill)}
+details.vt-zone > summary:hover > span:nth-child(2){color:var(--link)}
+.vt-chev{width:8px;height:8px;flex:none;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin:0 4px 0 2px;transition:transform .15s}
+details.vt-zone[open] .vt-chev{transform:rotate(45deg);margin-top:-4px}
+details.vt-zone:not([open]){gap:0}
 .vt-out .vt-h svg{color:var(--out-ink)}
 .vt-sol .vt-h svg{color:var(--muted)}
 .vt-say .vt-h svg{color:var(--accent-ring)}
@@ -46,14 +61,18 @@ function themeCard(tm) {
   const icon = (id, box) => `<svg viewBox="${box || "0 0 16 16"}" aria-hidden="true">${id}</svg>`;
   const ICON_OUT = icon(`<use href="#mk-i-out"/>`), ICON_SOL = icon(`<use href="#mk-i-sol"/>`);
   const ICON_SAY = icon(`<path fill="currentColor" d="M2 9.6C2 6.6 3.6 4.4 6.4 3.4l.6 1.1C5.4 5.3 4.7 6.4 4.6 7.6H7V13H2zm7 0c0-3 1.6-5.2 4.4-6.2l.6 1.1c-1.6.8-2.3 1.9-2.4 3.1H14V13H9z"/>`);
-  const zone = (cls, ic, title, count, body) => `<section class="vt-zone ${cls}"><h4 class="vt-h">${ic}<span>${title}</span>`
-    + `${count === null ? "" : `<span class="vt-n">${count}</span>`}</h4>${body}</section>`;
+  const pill = count => `<span class="vt-n">${count}</span>`;
+  // a folded zone: closed until the reader opens it; the summary holds the same heading, plus a chevron
+  const fold = (cls, ic, title, count, body) => { const k = `${tm.id}:${cls}`;
+    return `<details class="vt-zone ${cls}" data-vt="${esc(k)}"${vtOpen.has(k) ? " open" : ""}><summary class="vt-h">${ic}`
+      + `<span>${title}</span>${pill(count)}<i class="vt-chev" aria-hidden="true"></i></summary>${body}</details>`; };
   const total = scopeTotal();
   const outRow = o => { const also = o.themes.filter(x => x !== tm);
     return `<button class="oitem" type="button" data-go="${esc(o.id)}"><span>${esc(o.text)}`
       + `${also.length ? `<small>${esc(t("map.theme.also_in", {themes: joinList(also.map(x => x.label))}))}</small>` : ""}</span>`
       + `${dots(o.people.length).replace('<span class="dots"',  // a tooltip says what the dots count
-        `<span class="dots" title="${esc(t("map.count.people", {n: o.people.length}))}"`)}</button>`; };
+        `<span class="dots" title="${esc(t("map.count.people", {n: o.people.length}))}"`)}`
+      + `${window.renderSvView ? renderSvView.tag(o.oid, true) : ""}</button>`; };
   const solRow = u => { const [kl, kv] = kindOf(u.sol.kind), kind = KINDS[u.sol.kind] ? u.sol.kind : "other";
     const use = u.cur.length ? t("map.theme.use_it", {n: u.cur.length}) : t("map.common.no_one_now");
     return `<button class="oitem" type="button" data-sol="${esc(u.sol.id)}"><span>`
@@ -72,10 +91,10 @@ function themeCard(tm) {
       <small>${th("map.theme.counted")}</small></div>
     ${tm.people.length === 1 ? `<div class="flag">${th("map.theme.one_person")}</div>` : ""}
     ${tm.why ? `<p class="twhy">${esc(tm.why)}</p>` : ""}</div>
-    ${zone("vt-out", ICON_OUT, title("map.theme.outs_title", tm.outs.length), tm.outs.length,
+    ${fold("vt-out", ICON_OUT, title("map.theme.outs_title", tm.outs.length), tm.outs.length,
       `<div class="vt-list">${tm.outs.map(outRow).join("") || `<p class="hint">${th("map.theme.outs_none")}</p>`}</div>`)}
-    ${zone("vt-sol", ICON_SOL, title("map.theme.using_title", tm.using.length), tm.using.length,
+    ${fold("vt-sol", ICON_SOL, title("map.theme.using_title", tm.using.length), tm.using.length,
       `<div class="vt-list">${tm.using.map(solRow).join("") || `<p class="hint">${th("map.theme.using_none")}</p>`}</div>`)}
-    ${said ? zone("vt-say", ICON_SAY, th("map.theme.words_title"), null, said) : ""}
+    ${said ? fold("vt-say", ICON_SAY, th("map.theme.words_title"), tm.hl.length, said) : ""}
   </article>`;
 }
