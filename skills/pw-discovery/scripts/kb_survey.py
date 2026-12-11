@@ -633,6 +633,10 @@ UNMET_ABOVE = 10
 UNMET_MAX = 10
 WEAKEST_MAX = 2
 HIGH = 4  # a rating of 4 or 5 "matters a lot" or "is satisfied"
+LOW = 2  # a rating of 1 or 2 "is not satisfied"
+ALIKE_MIN_SHARED = 5  # two people are compared only when both have a rating for at least this many needs
+ALIKE_SHARE = Fraction(3, 4)  # they rate alike when they are on the same side for at least this share of those needs
+GROUP_NEEDS = 3  # a group names at most this many needs that are a pain for all of it
 
 
 def percent(part: int, whole: int) -> int:
@@ -682,6 +686,75 @@ def _weakest(kb: Json, people: list[str], cells: list[Json], needs: int) -> list
             for p in thin[:WEAKEST_MAX]]
 
 
+def side(cell: Json) -> str:
+    """Where one person's two ratings put a need: "fine" (satisfied, 4 or 5), "pain" (it matters a lot, 4 or 5, and
+    they are not satisfied, 1 or 2), else "between"."""
+    if cell["satisfaction"] >= HIGH:
+        return "fine"
+    return "pain" if cell["importance"] >= HIGH and cell["satisfaction"] <= LOW else "between"
+
+
+def _link(one: list[str], other: list[str], pairs: dict[tuple[str, str], tuple[int, int]]) -> tuple[int, int] | None:
+    """How alike two sets of people are: the needs on the same side and the needs compared, summed over the pairs
+    across them; None when under half of those pairs could be compared."""
+    found = [pairs[key] for a in one for b in other for key in ((a, b), (b, a)) if key in pairs]
+    if not found or 2 * len(found) < len(one) * len(other):
+        return None
+    return sum(f[0] for f in found), sum(f[1] for f in found)
+
+
+def _joined(people: list[str], pairs: dict[tuple[str, str], tuple[int, int]]) -> list[list[str]]:
+    """The people joined into sets, the two most alike first, while two sets are alike enough. The first of equally
+    alike sets wins, so the same ratings always give the same sets."""
+    sets = [[p] for p in people]
+    while True:
+        best: tuple[Fraction, int, int] | None = None
+        for i, one in enumerate(sets):
+            for j in range(i + 1, len(sets)):
+                link = _link(one, sets[j], pairs)
+                share = Fraction(link[0], link[1]) if link else None
+                if share is not None and share >= ALIKE_SHARE and (best is None or share > best[0]):
+                    best = (share, i, j)
+        if best is None:
+            return sets
+        sets[best[1]] = sorted(sets[best[1]] + sets.pop(best[2]), key=people.index)
+
+
+def _group(members: list[str], needs: list[str], cells: list[Json],
+           pairs: dict[tuple[str, str], tuple[int, int]], method: str) -> Json:
+    """One group: its people, how alike they are, and the needs that are a pain for everyone in it who has a rating
+    (at least 2 people), the highest opportunity inside the group first."""
+    inside = [pairs[(a, b)] for i, a in enumerate(members) for b in members[i + 1:] if (a, b) in pairs]
+    pains = []
+    for ref in needs:
+        rated = [c for c in cells if c["outcome"] == ref and c["interview"] in members]
+        if len(rated) >= MIN_PEOPLE and all(side(c) == "pain" for c in rated):
+            pains.append((-_figures(rated, method)["figure"], needs.index(ref), ref))
+    return {"people": members, "same": sum(f[0] for f in inside), "shared": sum(f[1] for f in inside),
+            "pains": len(pains), "needs": [ref for _, _, ref in sorted(pains)[:GROUP_NEEDS]]}
+
+
+def _groups(people: list[str], needs: list[str], cells: list[Json], method: str) -> Json:
+    """The people who rate alike. Two people are compared on the needs both have a rating for, when there are at
+    least ALIKE_MIN_SHARED, by the share of them each puts on the same side(). A group has 2 people or more; "order"
+    is everyone, group by group and then the people in no group ("alone"); "sides" is each rating's side."""
+    sides: dict[str, dict[str, str]] = {p: {} for p in people}
+    for c in cells:
+        sides[c["interview"]][c["outcome"]] = side(c)
+    pairs = {}
+    for i, a in enumerate(people):
+        for b in people[i + 1:]:
+            shared = [ref for ref in sides[a] if ref in sides[b]]
+            if len(shared) >= ALIKE_MIN_SHARED:
+                pairs[(a, b)] = (sum(1 for ref in shared if sides[a][ref] == sides[b][ref]), len(shared))
+    sets = [s for s in _joined(people, pairs) if len(s) > 1]
+    sets.sort(key=lambda s: (-len(s), people.index(s[0])))
+    alone = [p for p in people if not any(p in s for s in sets)]
+    return {"groups": [_group(s, needs, cells, pairs, method) for s in sets],
+            "order": [p for s in sets for p in s] + alone, "alone": alone, "sides": sides,
+            "alike_min": ALIKE_MIN_SHARED}
+
+
 def results(kb: Json, job: str) -> Json | None:
     """The figures of a core job's estimate, for its survey's needs that are still live and the job's people as they
     are now; None without a survey or an estimate. Cells of other needs or other people are left out."""
@@ -706,7 +779,8 @@ def results(kb: Json, job: str) -> Json | None:
             "possible": len(people) * len(needs),
             "coverage": {"cells": len(cells), "said": said, "context": len(cells) - said}, "needs": rows,
             "unmet": [r["outcome"] for r in unmet[:UNMET_MAX]], "single": sum(1 for r in rows if r["n"] == 1),
-            "weakest": _weakest(kb, people, cells, len(needs))}
+            "weakest": _weakest(kb, people, cells, len(needs)),
+            **_groups(people, [str(n["outcome"]) for n in needs], cells, method)}
 
 
 def status(kb: Json, job: str) -> Json:

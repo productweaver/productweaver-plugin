@@ -208,6 +208,10 @@ main{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr);min-height:0;
 /* the panel views take the full width: the sidebar steps aside */
 main.wide{grid-template-columns:minmax(0,1fr)}
 main.wide aside.side{display:none}
+main.noside{grid-template-columns:minmax(0,1fr)} main.noside aside.side{display:none}
+.ap-sh{display:flex;align-items:center} .ap-sh .tabs{flex:1} .ap-sh .ap-ib{margin-right:8px}.ap-sh .ap-ib::before{content:"\2039"}
+.ap-fold{position:absolute;top:4px;right:6px;border:0;background:none;color:inherit}
+.legend{padding-right:30px} .legend.mini{padding:6px 12px} .legend.mini>:not(.ap-fold){display:none} .mini .ap-fold{position:static}
 @media (max-width:860px){main.wide{grid-template-rows:minmax(70vh,1fr)}}
 
 /* sidebar: a floating panel, like Finder and Notes */
@@ -957,10 +961,10 @@ table.kit-calls{width:100%;border-collapse:collapse;font-size:inherit}
 
 <main>
   <aside class="side" data-t-aria="map.aria.side">
-    <div class="tabs" role="tablist">
+    <div class="ap-sh"><div class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" data-tab="people" type="button" data-t="map.tab.people"></button>
       <button class="tab" role="tab" aria-selected="false" data-tab="progress" type="button" data-t="map.tab.progress"></button>
-    </div>
+    </div><button class="ap-ib" id="sideHide" type="button" data-t-title="map.ctl.side_hide" data-t-aria="map.ctl.side_hide"></button></div>
     <div class="pane" id="pane-people" role="tabpanel"></div>
     <div class="pane" id="pane-progress" role="tabpanel" hidden></div>
   </aside>
@@ -974,6 +978,7 @@ table.kit-calls{width:100%;border-collapse:collapse;font-size:inherit}
     <div class="solview" id="svview" role="tabpanel" aria-labelledby="vSurvey" hidden></div>
     <div class="solview" id="nextview" role="tabpanel" aria-labelledby="vNext" hidden></div>
     <div class="toolbar" id="toolbar">
+      <div class="tgroup" id="sideShow" hidden><button type="button" data-t-title="map.ctl.side_show" data-t="map.ctl.side_show_short"></button></div>
       <label class="search"><svg class="ap-ic" viewBox="0 0 16 16" aria-hidden="true"><use href="#ap-search"/></svg><input id="q" type="search" data-t-ph="map.search.placeholder" data-t-aria="map.search.aria"></label>
       <div class="tgroup" role="group" data-t-aria="map.aria.controls">
         <button type="button" id="bExpand" data-t-title="map.ctl.open_all_tip" data-t="map.ctl.open_all"></button>
@@ -1705,11 +1710,20 @@ function tipFor(n){
     <div class="tm">${esc(t("map.tip.said_by",{names:joinList(o.people.map(id=>M.ivById[id]?.name||id))||t("map.tip.no_one_yet")}))}</div>
     ${o.ev[0]?`<div class="tm" style="margin-top:5px;font-style:italic">${esc(quoted(o.ev[0].quote.length>130?o.ev[0].quote.slice(0,127)+"…":o.ev[0].quote))}</div>`:""}<div class="tc">${th("map.tip.out_click")}</div>`;
 }
+/* the reader can fold the sidebar and the legend away; the choice is kept */
+let panes={side:1,legend:1}; try{ Object.assign(panes,JSON.parse(localStorage.getItem("pw-map-panes"))); }catch(_){}
+const mainEl=document.querySelector("main"), legEl=document.getElementById("legend");
+function setPanes(){ mainEl.classList.toggle("noside",!panes.side); sideShow.hidden=!!panes.side; legEl.classList.toggle("mini",!panes.legend);
+  try{ localStorage.setItem("pw-map-panes",JSON.stringify(panes)); }catch(_){} }
+function togglePane(k){ panes[k]=!panes[k]; setPanes(); k>"m" ? mainEl.classList.contains("wide")||fit() : renderLegend(); }
+sideHide.onclick=sideShow.onclick=()=>togglePane("side");
+legEl.onclick=e=>e.target.closest(".ap-fold")&&togglePane("legend");
+setPanes();
 function renderLegend(){
-  const sols = showSols && M.hasSols;
+  const sols = showSols && M.hasSols, p = panes.legend;
   document.getElementById("legend").classList.toggle("wide", sols);
   // the key draws each kind of box the way the map does, so the shapes are learned at a glance
-  document.getElementById("legend").innerHTML = `
+  document.getElementById("legend").innerHTML = `<button class="ap-fold" type="button" aria-expanded="${!!p}" title="${th(p?"map.ctl.legend_hide":"map.ctl.legend_show")}">${p?"&#9662;":th("map.ctl.legend_short")+" &#9652;"}</button>
     <div class="mk-key"><span class="mk-kstep"><b>${esc(M.steps[0]?.key||"1")}</b>${th("map.legend.step")}</span><span class="mk-kout">${mkOut()}${th("map.legend.out")}</span>${sols?`<span class="mk-ksol">${mkSol("")}${th("map.legend.sol")}</span>`:""}</div>
     <div class="row"><b style="color:var(--ink)">${th("map.legend.bar")}</b></div>
     <div class="row"><span><i class="sw" style="background:var(--bad)"></i>0</span><span><i class="sw" style="background:var(--amber-dot)"></i>1–2</span><span><i class="sw" style="background:var(--ok)"></i>3+</span><span><i class="sw" style="background:var(--amber-dot);border-radius:50%;width:8px"></i>${th("map.legend.thin")}</span></div>

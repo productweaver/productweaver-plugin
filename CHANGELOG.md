@@ -4,6 +4,32 @@ Changes to the productweaver plugin, newest first. Versions follow semantic
 versioning. Releases after 0.8.0 group their changes under What's new, What's
 improved and What's fixed.
 
+## 0.23.0 — 2026-12-11
+
+### What's new
+
+- **The Survey view shows the main points first.** It now opens with the 3
+  needs that look most unmet, in large type, beside the chart of all needs;
+  the 3 are drawn with a thicker edge on the chart. Under them come the
+  other needs that look unmet. The value theme buttons now filter this list
+  as well as the chart.
+- **People who rate alike.** The Survey view now groups the people whose
+  estimated ratings agree: who they are, on how many needs they agree, and
+  the needs that are a pain for all of them. Two people are compared only
+  when both have ratings for 5 needs or more. Each group says "Estimate".
+- **Who rated what.** At the end of the Survey view, a folded grid shows
+  every rating: one row for each need, one column for each person, the
+  people who rate alike side by side. A box holds how much the need matters
+  to the person and how well it is served today, and its colour says
+  whether it is a pain, in between or fine. Select a box to read the
+  person's words and why the assistant rated it so.
+- **You can fold the map's sidebar and legend away.** In the Map view, the
+  small arrow beside the People and Progress tabs hides the sidebar, so the
+  map gets the full width; the People button in the map's toolbar brings it
+  back. The arrow in the corner of the legend folds it into a small "Key"
+  button; click it to open the legend again. The map remembers your choice
+  the next time you open it.
+
 ## 0.22.0 — 2026-12-10
 
 ### What's new
