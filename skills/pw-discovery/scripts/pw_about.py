@@ -6,9 +6,11 @@ Part of the Product Weaver plugin · https://productweaver.com
   python3 pw_about.py [--assistant NAME] [--model ID] [--study PATH] [--json] [--report] [--check]
 
 Prints a short summary: the plugin version and the folder it is loaded from, the assistant and model, the OS and
-Python, the study in this folder and whether usage statistics are on. --report adds a block to paste into a bug
-report, --json prints the same facts as one JSON object. Every path is shown with the home folder as ~ and the login
-name as <user>, so all three are safe to paste in a public issue.
+Python, the current folder, the study in it, the link to its discovery map and whether usage statistics are on.
+--report adds a block to paste into a bug report, --json prints the same facts as one JSON object. Every path is shown
+with the home folder as ~ and the login name as <user>, except the map's link, which stays whole so that it opens. The
+current folder and the map's link are only in the summary, as a folder name can name a client: the --report block and
+the JSON leave them out, so both are safe to paste in a public issue.
 
 It writes no file, records no usage event and makes no network call. Only --check asks productweaver.com for the
 newest version: one GET with no identifier. PW_ABOUT_ENDPOINT replaces that address; only the tests set it.
@@ -40,6 +42,7 @@ SAFE_TEXT = r"[^A-Za-z0-9._ -]"
 MAX_ASSISTANT = 32
 MIN_PYTHON = (3, 9)
 LOG_NAME, LOG_TAIL_BYTES = "kb_tool.jsonl", 65_536
+MAP_PATH = ("pw-output", "discovery-map.html")  # beside .pw-kb/, where kb_tool map writes it
 STUDY_FLAGS = {"needs-migrate": "study-needs-migrate", "newer-than-plugin": "study-newer-than-plugin",
                "unreadable": "study-unreadable"}
 FLAGS = ("install-damaged", "versions-differ", "python-too-old", "study-needs-migrate", "study-newer-than-plugin",
@@ -356,7 +359,14 @@ def update_lines(update: dict, current: str | None, assistant: str | None) -> li
     return [line("Update check", 'not run (say "pw-about --check")')]
 
 
-def render_summary(facts: dict, default_place: bool = True) -> str:
+def map_link(pw_kb: Path) -> str | None:
+    """The whole file:// link to the study's discovery map, or None when there is no map yet."""
+    path = pw_kb.absolute().parent.joinpath(*MAP_PATH)
+    return path.as_uri() if path.is_file() else None
+
+
+def render_summary(facts: dict, default_place: bool = True, folder: str | None = None, map_link: str | None = None
+                   ) -> str:
     plugin, host, system = facts.get("plugin", {}), facts.get("host", {}), facts.get("system", {})
     usage = facts.get("usage", {})
     assistant = show(host.get("assistant")) + (f" ({host['model']})" if host.get("model") else "")
@@ -368,7 +378,9 @@ def render_summary(facts: dict, default_place: bool = True) -> str:
              line("Skills", ", ".join(plugin.get("skills") or []) or "unknown"),
              line("Assistant", assistant),
              line("System", f"{os_name(system)} · {python}"),
+             *([line("Folder", folder)] if folder else []),
              line("Study", study_line(facts.get("study", {}), default_place)),
+             *([line("Map", map_link)] if map_link else []),
              line("Usage stats", usage_text),
              *update_lines(facts.get("update", {}), plugin.get("version"), host.get("assistant")),
              line("Help", HELP_URL)]
@@ -434,7 +446,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.json:
             print(json.dumps(facts, indent=2, ensure_ascii=False))
         else:
-            print(render_summary(facts, default_place=not args.study))
+            print(render_summary(facts, default_place=not args.study, folder=redact(str(Path.cwd())),
+                                 map_link=map_link(Path(args.study) if args.study else Path.cwd() / ".pw-kb")))
             if args.report:
                 print("\nFor a bug report:\n" + render_report(facts))
     except Exception as error:  # noqa: BLE001 - a diagnostic tool never ends in a traceback

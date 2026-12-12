@@ -4,6 +4,16 @@ Changes to the productweaver plugin, newest first. Versions follow semantic
 versioning. Releases after 0.8.0 group their changes under What's new, What's
 improved and What's fixed.
 
+## 0.23.1 — 2026-12-12
+
+### What's improved
+
+- **pw-about shows the folder it works in, and the link to its map.** The
+  summary has a new Folder line, with your home folder shown as ~. When the
+  study has a discovery map, a Map line gives its full link, so you can open
+  it in one click. The block for a bug report leaves both out, as a folder's
+  name can name a client.
+
 ## 0.23.0 — 2026-12-11
 
 ### What's new
